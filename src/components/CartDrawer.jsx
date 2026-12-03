@@ -17,9 +17,9 @@ export default function CartDrawer({ open, items, onRemove, onClose }) {
       className={`fixed inset-0 z-50 flex justify-end bg-brand-deep/50 backdrop-blur-[2px] transition-opacity duration-surface-enter ${
         open ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
       }`}
-      role="dialog"
+      role={open ? 'dialog' : undefined}
       aria-modal={open ? 'true' : undefined}
-      aria-label="Shopping bag"
+      aria-label={open ? 'Shopping bag' : undefined}
       aria-hidden={open ? undefined : 'true'}
       inert={open ? undefined : ''}
       onClick={(event) => {
