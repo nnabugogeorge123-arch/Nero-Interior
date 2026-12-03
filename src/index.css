@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-light-surface font-body text-light-on-surface antialiased;
+  }
+
+  ::selection {
+    @apply bg-light-primary text-light-on-primary;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-light-surface;
+  }
+}
+
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-7xl px-6 lg:px-8;
+  }
+
+  .eyebrow {
+    @apply font-label text-label-md uppercase tracking-wider;
+  }
+
+  .btn-primary {
+    @apply inline-flex min-h-[44px] cursor-pointer touch-manipulation select-none items-center justify-center gap-gutter-sm rounded bg-light-primary px-6 py-3 font-label text-label-lg text-light-on-primary transition-colors duration-state-change ease-state-change hover:bg-accent active:scale-[0.99];
+  }
+
+  .btn-secondary {
+    @apply inline-flex min-h-[44px] cursor-pointer touch-manipulation select-none items-center justify-center gap-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest px-6 py-3 font-label text-label-lg text-light-on-surface transition-colors duration-state-change ease-state-change hover:border-accent hover:text-accent active:scale-[0.99];
+  }
+
+  .btn-bright {
+    @apply inline-flex min-h-[44px] cursor-pointer touch-manipulation select-none items-center justify-center gap-gutter-sm rounded bg-light-surface-container-lowest px-6 py-3 font-label text-label-lg text-brand-deep shadow-sm transition-colors duration-state-change hover:bg-brand-canvas active:scale-[0.99];
+  }
+
+  .card-surface {
+    @apply rounded border border-light-outline-variant bg-light-surface-container-low transition-colors duration-state-change ease-state-change hover:border-accent/60;
+  }
+
+  .field {
+    @apply w-full rounded border-light-outline-variant bg-light-surface font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-light-primary;
+  }
+}
