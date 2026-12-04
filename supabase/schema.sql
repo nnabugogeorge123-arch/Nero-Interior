@@ -9,7 +9,6 @@ create table if not exists public.hero_slides (
   label       text not null,
   image       text not null,
   alt         text,
-  caption     text,
   sort_order  integer not null default 0
 );
 

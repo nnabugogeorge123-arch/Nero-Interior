@@ -44,6 +44,18 @@
     @apply inline-flex min-h-[44px] cursor-pointer touch-manipulation select-none items-center justify-center gap-gutter-sm rounded bg-light-surface-container-lowest px-6 py-3 font-label text-label-lg text-brand-deep shadow-sm transition-colors duration-state-change hover:bg-brand-canvas active:scale-[0.99];
   }
 
+  .btn-ghost-dark {
+    @apply inline-flex min-h-[44px] cursor-pointer touch-manipulation select-none items-center justify-center gap-gutter-sm rounded border border-white/40 bg-white/5 px-6 py-3 font-label text-label-lg text-crisp-white backdrop-blur-md transition-colors duration-state-change ease-state-change hover:border-brand-soft hover:bg-white/15 active:scale-[0.99];
+  }
+
+  /* Sits between the hero photograph and its copy: the scrim alone cannot
+     guarantee contrast because two of the four slides are near-white, so the
+     text block gets its own dark frost. At 60% over a pure-white photo pixel
+     the body copy still measures about 8:1. */
+  .glass-panel {
+    @apply rounded-lg border border-white/15 bg-executive-navy/60 p-5 shadow-overlay backdrop-blur-xl sm:p-7;
+  }
+
   .card-surface {
     @apply rounded border border-light-outline-variant bg-light-surface-container-lowest transition-colors duration-state-change ease-state-change hover:border-royal-blue/60;
   }
@@ -58,16 +70,15 @@
     @apply pointer-events-none absolute -z-10 rounded-full bg-royal-blue/10 blur-3xl;
   }
 
-  .glass-surface {
-    @apply border border-white/60 bg-white/60 shadow-glass backdrop-blur-xl;
-  }
-
+  /* The switcher pills sit directly on the hero photograph, so they take the
+     panel's dark frost rather than the light-surface one: white label on navy
+     glass, solid white when active. */
   .glass-pill {
-    @apply cursor-pointer touch-manipulation select-none border border-white/70 bg-white/55 text-light-on-surface-variant shadow-glass backdrop-blur-md transition-colors duration-state-change ease-state-change hover:border-royal-blue hover:text-royal-blue;
+    @apply cursor-pointer touch-manipulation select-none border border-white/25 bg-executive-navy/60 text-ice-alabaster backdrop-blur-md transition-colors duration-state-change ease-state-change hover:border-white/60 hover:bg-executive-navy/75;
   }
 
   .glass-pill-active {
-    @apply cursor-pointer touch-manipulation select-none border border-transparent bg-executive-navy/85 text-crisp-white shadow-glass backdrop-blur-md transition-colors duration-state-change ease-state-change;
+    @apply cursor-pointer touch-manipulation select-none border border-transparent bg-crisp-white text-executive-navy shadow-glass backdrop-blur-md transition-colors duration-state-change ease-state-change;
   }
 }
 
@@ -115,21 +126,6 @@
   }
 }
 
-/* Re-triggers on every slide change because the class is only applied to the
-   active layer, so the caption lifts in rather than simply crossfading. */
-@keyframes neroRiseIn {
-  from {
-    opacity: 0;
-    filter: blur(4px);
-    transform: translate3d(0, 14px, 0);
-  }
-  to {
-    opacity: 1;
-    filter: blur(0);
-    transform: translate3d(0, 0, 0);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   @keyframes neroSlowZoom {
     from {
@@ -149,19 +145,6 @@
   }
 
   @keyframes neroFocusIn {
-    from {
-      opacity: 1;
-      filter: none;
-      transform: none;
-    }
-    to {
-      opacity: 1;
-      filter: none;
-      transform: none;
-    }
-  }
-
-  @keyframes neroRiseIn {
     from {
       opacity: 1;
       filter: none;

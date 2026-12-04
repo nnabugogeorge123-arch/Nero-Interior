@@ -26,7 +26,6 @@ function mapSlides(rows) {
       label: row.label,
       image: toImageUrl(row.image),
       alt: row.alt || row.label,
-      caption: row.caption || '',
     }));
   return slides.length ? slides : DEFAULTS.heroSlides;
 }

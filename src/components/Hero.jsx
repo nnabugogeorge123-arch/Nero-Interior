@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import SmartImage from './SmartImage.jsx';
 import useCatalog from '../lib/useCatalog.js';
-import { SITE } from '../data/site.js';
 
 const SLIDE_MS = 5200;
 
@@ -38,117 +37,113 @@ export default function Hero({ onOpenQuote }) {
   };
 
   return (
-    <section id="home" className="relative isolate scroll-mt-24 overflow-hidden bg-light-surface py-12 lg:py-20">
-      <span aria-hidden="true" className="ambient-orb -left-24 -top-24 h-72 w-72 sm:h-96 sm:w-96" />
-      <span aria-hidden="true" className="ambient-orb -bottom-32 -right-20 h-80 w-80 sm:h-[26rem] sm:w-[26rem]" />
+    <section
+      id="home"
+      className="relative isolate flex min-h-[30rem] scroll-mt-24 items-center overflow-hidden bg-executive-navy py-12 lg:min-h-[41rem] lg:py-24"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={() => setPaused(false)}
+    >
+      <div className="absolute inset-0">
+        {heroSlides.map((slide, index) => (
+          <div
+            key={slide.id}
+            aria-hidden={index !== current}
+            className={`absolute inset-0 transition-opacity duration-[1100ms] ease-out ${
+              index === current
+                ? 'opacity-100 animate-[neroFocusIn_900ms_ease-out_both]'
+                : 'opacity-0'
+            }`}
+          >
+            <SmartImage
+              src={slide.image}
+              alt={slide.alt}
+              eager={index === 0}
+              className={`h-full w-full object-cover ${
+                index === current ? 'animate-[neroSlowZoom_11s_ease-out_both]' : ''
+              }`}
+            />
+          </div>
+        ))}
 
-      <div className="shell grid grid-cols-1 items-center gap-gutter-xl lg:grid-cols-12 lg:gap-12">
-        <div className="flex min-w-0 flex-col items-start gap-gutter-lg lg:col-span-6">
-          <span className="glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 font-label text-label-md font-semibold uppercase tracking-[0.15em] text-light-secondary">
-            <span className="h-1.5 w-1.5 rounded-full bg-royal-blue" aria-hidden="true" />
-            {SITE.tagline}
-          </span>
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 w-1/2 animate-[neroSheen_6.5s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-ice-alabaster/20 to-transparent"
+        />
+      </div>
 
-          <h1 className="font-headline text-display-lg-mobile text-balance text-brand-deep lg:text-display-lg">
+      {/* Mood only: legibility is carried by .glass-panel, not by darkening the
+          whole photograph. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-executive-navy/35" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-executive-navy/85 via-executive-navy/40 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-executive-navy/70 via-transparent to-executive-navy/35"
+      />
+
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-24 top-1/4 h-80 w-80 rounded-full bg-royal-blue/25 blur-3xl"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-28 -right-16 h-96 w-96 rounded-full bg-royal-blue/20 blur-3xl"
+      />
+
+      <div className="shell relative z-10 flex min-w-0 max-w-full flex-col items-start">
+        <div className="glass-panel flex min-w-0 max-w-full flex-col items-start gap-gutter-md sm:max-w-xl lg:max-w-2xl">
+          <h1 className="font-headline text-display-lg-mobile text-balance text-crisp-white lg:text-display-lg">
             Architectural Joinery{' '}
-            <span className="italic text-accent">&amp; Turnkey Fit-Outs.</span>
+            <span className="italic text-brand-soft">&amp; Turnkey Fit-Outs.</span>
           </h1>
 
-          <p className="max-w-prose text-pretty font-body text-body-lg text-light-on-surface-variant">
-            Expertly crafting custom wardrobes, modern kitchen cabinets, TV consoles, and large-scale
-            commercial furnishings tailored to your exact specifications.
+          <p className="max-w-prose text-pretty font-body text-body-lg text-ice-alabaster/85">
+            Expertly crafting custom wardrobes, modern kitchen cabinets, TV consoles, and
+            large-scale commercial furnishings tailored to your exact specifications.
           </p>
 
-          <div className="flex flex-wrap items-center gap-gutter-md pt-2">
+          <div className="flex flex-wrap items-center gap-gutter-md pt-1">
             <button
               type="button"
               onClick={() => onOpenQuote('Custom Joinery / Contract Quote')}
-              className="btn-primary"
+              className="btn-bright"
             >
               Request a Custom Quote
-              <ArrowRight className="h-4 w-4 text-brand-soft" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4 text-royal-blue" aria-hidden="true" />
             </button>
 
-            <a href="#shop" className="btn-secondary">
+            <a href="#shop" className="btn-ghost-dark">
               Explore Available Pieces
             </a>
           </div>
         </div>
 
-        <div className="min-w-0 max-w-full lg:col-span-6">
-          <div
-            className="glass-surface max-w-full overflow-hidden rounded-lg p-3"
-            onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
-            onFocusCapture={() => setPaused(true)}
-            onBlurCapture={() => setPaused(false)}
-          >
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded bg-light-surface-container-low">
-              {heroSlides.map((slide, index) => (
-                <div
-                  key={slide.id}
-                  aria-hidden={index !== current}
-                  className={`absolute inset-0 transition-opacity duration-[1100ms] ease-out ${
-                    index === current
-                      ? 'opacity-100 animate-[neroFocusIn_900ms_ease-out_both]'
-                      : 'opacity-0'
-                  }`}
-                >
-                  <SmartImage
-                    src={slide.image}
-                    alt={slide.alt}
-                    eager={index === 0}
-                    className={`h-full w-full object-cover ${
-                      index === current ? 'animate-[neroSlowZoom_11s_ease-out_both]' : ''
-                    }`}
-                  />
-
-                  {slide.caption ? (
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-executive-navy/90 via-executive-navy/40 to-transparent px-4 pb-4 pt-10 sm:px-5 sm:pt-14">
-                      <p
-                        className={`max-w-prose font-body text-body-md text-ice-alabaster ${
-                          index === current
-                            ? 'animate-[neroRiseIn_700ms_ease-out_both]'
-                            : 'opacity-0'
-                        }`}
-                      >
-                        {slide.caption}
-                      </p>
-                    </div>
-                  ) : null}
-                </div>
-              ))}
-
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-0 w-1/2 animate-[neroSheen_6.5s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-ice-alabaster/40 to-transparent"
-              />
-            </div>
-          </div>
-
-          <div
-            role="tablist"
-            aria-label="Hero showcase slides"
-            className="mt-gutter-md flex max-w-full flex-wrap items-center justify-center gap-1"
-          >
-            {heroSlides.map((slide, index) => (
-              <button
-                key={slide.id}
-                type="button"
-                role="tab"
-                aria-selected={index === current}
-                tabIndex={index === current ? 0 : -1}
-                ref={(node) => {
-                  pillsRef.current[index] = node;
-                }}
-                onKeyDown={(event) => onPillKeyDown(event, index)}
-                onClick={() => setActive(index)}
-                className={`${PILL_BASE} ${index === current ? 'glass-pill-active' : 'glass-pill'}`}
-              >
-                {slide.label}
-              </button>
-            ))}
-          </div>
+        <div
+          role="tablist"
+          aria-label="Hero showcase slides"
+          className="mt-gutter-md flex max-w-full flex-wrap items-center gap-1"
+        >
+          {heroSlides.map((slide, index) => (
+            <button
+              key={slide.id}
+              type="button"
+              role="tab"
+              aria-selected={index === current}
+              tabIndex={index === current ? 0 : -1}
+              ref={(node) => {
+                pillsRef.current[index] = node;
+              }}
+              onKeyDown={(event) => onPillKeyDown(event, index)}
+              onClick={() => setActive(index)}
+              className={`${PILL_BASE} ${index === current ? 'glass-pill-active' : 'glass-pill'}`}
+            >
+              {slide.label}
+            </button>
+          ))}
         </div>
       </div>
     </section>
