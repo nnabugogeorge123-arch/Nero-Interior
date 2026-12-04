@@ -1,0 +1,7 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+  # Both apps share this repository, so skip this site's build unless the
+  # console itself changed. Without it every storefront commit burns an
+  # admin build (and the brief period where the two sites are mid-deploy).
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- admin/"

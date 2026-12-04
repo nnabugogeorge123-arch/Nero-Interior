@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* hidden on html, clip on body: hidden on body would break position: sticky. */
+  html {
+    @apply max-w-full overflow-x-hidden;
+  }
+
+  body {
+    @apply max-w-full overflow-x-clip bg-light-surface font-body text-body-md text-light-on-surface antialiased;
+  }
+
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer components {
+  .pane {
+    @apply rounded border border-light-outline-variant bg-light-surface-container-lowest shadow-card;
+  }
+
+  .eyebrow {
+    @apply font-label text-label-md uppercase tracking-wider text-light-on-surface-variant;
+  }
+
+  .btn-primary {
+    @apply inline-flex min-h-[40px] cursor-pointer touch-manipulation select-none items-center justify-center gap-gutter-sm rounded bg-light-primary px-4 py-2 font-label text-label-lg text-light-on-primary transition-colors duration-state-change ease-state-change hover:bg-royal-blue active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex min-h-[40px] cursor-pointer touch-manipulation select-none items-center justify-center gap-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest px-4 py-2 font-label text-label-lg text-light-on-surface transition-colors duration-state-change ease-state-change hover:border-royal-blue hover:text-royal-blue active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-danger {
+    @apply inline-flex min-h-[40px] cursor-pointer touch-manipulation select-none items-center justify-center gap-gutter-sm rounded border border-light-error/30 bg-light-error/5 px-4 py-2 font-label text-label-lg text-light-error transition-colors duration-state-change ease-state-change hover:bg-light-error/15 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-icon {
+    @apply inline-flex h-9 w-9 cursor-pointer touch-manipulation select-none items-center justify-center rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant transition-colors duration-state-change ease-state-change hover:border-royal-blue hover:text-royal-blue active:scale-95 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  .field {
+    @apply min-h-[40px] w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface transition-colors duration-state-change ease-state-change placeholder:text-light-outline focus:border-light-primary focus:outline-none focus:ring-1 focus:ring-light-primary;
+  }
+
+  .chip {
+    @apply inline-flex min-h-[40px] cursor-pointer touch-manipulation select-none items-center gap-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-4 font-label text-label-md text-light-on-surface-variant transition-colors duration-state-change ease-state-change hover:border-royal-blue hover:text-royal-blue;
+  }
+
+  .chip-on {
+    @apply border-light-primary bg-light-primary text-light-on-primary hover:border-light-primary hover:text-light-on-primary;
+  }
+
+  .tag {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-label text-label-sm;
+  }
+}
