@@ -6,8 +6,8 @@ function HouseSofaMark({ tone }) {
     <span
       className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
         isDark
-          ? 'border border-white/15 bg-white/10 text-alabaster-white'
-          : 'bg-forest-green text-alabaster-white'
+          ? 'border border-white/15 bg-white/10 text-ice-alabaster'
+          : 'bg-executive-navy text-ice-alabaster'
       }`}
       aria-hidden="true"
     >
@@ -27,7 +27,7 @@ function HouseSofaMark({ tone }) {
           width="16"
           height="8"
           rx="2"
-          className="fill-brushed-gold"
+          className="fill-royal-blue"
           fillOpacity={isDark ? '0.85' : '1'}
         />
         <path d="M8 21V27M28 21V27M10 26H26" />
@@ -51,7 +51,7 @@ export default function Brandmark({ tone = 'light' }) {
         </span>
         <span
           className={`mt-1 truncate font-label text-[9px] font-semibold uppercase tracking-[0.12em] sm:text-[10px] sm:tracking-[0.18em] ${
-            isDark ? 'text-brushed-gold' : 'text-light-secondary'
+            isDark ? 'text-brand-soft' : 'text-light-secondary'
           }`}
         >
           {SITE.tagline}

@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { formatNaira } from '../lib/format.js';
 import SmartImage from './SmartImage.jsx';
-import { CATEGORIES, PRODUCTS } from '../data/catalog.js';
+import useCatalog from '../lib/useCatalog.js';
+import { CATEGORIES } from '../data/catalog.js';
 
 const TAB_BASE =
   'rounded-full px-5 py-2.5 font-label text-label-lg transition-colors duration-state-change ease-state-change min-h-[44px] cursor-pointer touch-manipulation select-none';
@@ -9,10 +10,11 @@ const TAB_ACTIVE = `${TAB_BASE} bg-light-primary text-light-on-primary`;
 const TAB_IDLE = `${TAB_BASE} border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-primary hover:text-light-primary`;
 
 export default function Shop({ onAddToCart, onBuyNow }) {
+  const { products } = useCatalog();
   const [active, setActive] = useState('all');
   const tabRefs = useRef([]);
 
-  const visible = active === 'all' ? PRODUCTS : PRODUCTS.filter((p) => p.category === active);
+  const visible = active === 'all' ? products : products.filter((p) => p.category === active);
 
   const moveFocus = (index, direction) => {
     const next = (index + direction + CATEGORIES.length) % CATEGORIES.length;
@@ -83,7 +85,7 @@ export default function Shop({ onAddToCart, onBuyNow }) {
                   alt={`${product.name} in ${product.finish.toLowerCase()}, a ready-to-buy piece from Nero Interior`}
                   className="h-full w-full object-cover"
                 />
-                <span className="absolute left-3 top-3 rounded-full bg-brushed-gold px-3 py-1 font-label text-label-md text-deep-charcoal shadow-sm">
+                <span className="absolute left-3 top-3 rounded-full bg-royal-blue px-3 py-1 font-label text-label-md text-crisp-white shadow-sm">
                   {product.tag}
                 </span>
               </div>

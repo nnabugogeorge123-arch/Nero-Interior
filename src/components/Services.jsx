@@ -1,8 +1,10 @@
 import { ArrowRight } from 'lucide-react';
 import SmartImage from './SmartImage.jsx';
-import { SERVICES } from '../data/catalog.js';
+import useCatalog from '../lib/useCatalog.js';
 
 export default function Services({ onOpenQuote }) {
+  const { services } = useCatalog();
+
   return (
     <section
       id="services"
@@ -23,7 +25,7 @@ export default function Services({ onOpenQuote }) {
         </div>
 
         <div className="grid grid-cols-1 gap-gutter-lg md:grid-cols-2">
-          {SERVICES.map((service) => (
+          {services.map((service) => (
             <article
               key={service.id}
               className="card-surface group flex flex-col justify-between overflow-hidden shadow-card"

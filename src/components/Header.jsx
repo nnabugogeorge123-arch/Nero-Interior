@@ -12,7 +12,7 @@ export default function Header({ cartCount, onOpenCart, onOpenQuote }) {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-light-outline-variant bg-light-surface-container-lowest/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-white/60 bg-white/80 shadow-glass backdrop-blur-xl">
       <div className="mx-auto box-border flex h-20 w-full max-w-7xl items-center justify-between gap-gutter-sm px-4 sm:px-6 lg:gap-gutter-lg">
         <a href="#home" className="flex h-11 min-w-0 items-center" onClick={() => setMenuOpen(false)}>
           <Brandmark />
@@ -45,7 +45,7 @@ export default function Header({ cartCount, onOpenCart, onOpenQuote }) {
             type="button"
             onClick={() => onOpenCart(true)}
             aria-label={`Open shopping bag${cartCount ? `, ${cartCount} items` : ''}`}
-            className="relative inline-flex h-11 w-11 cursor-pointer touch-manipulation select-none items-center justify-center rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface transition-colors duration-state-change hover:border-light-primary hover:text-accent"
+            className="relative inline-flex h-11 w-11 cursor-pointer touch-manipulation select-none items-center justify-center rounded border border-white/70 bg-white/60 text-light-on-surface backdrop-blur-md transition-colors duration-state-change hover:border-light-primary hover:text-accent"
           >
             <ShoppingBag className="h-5 w-5" aria-hidden="true" />
             <span
@@ -64,7 +64,7 @@ export default function Header({ cartCount, onOpenCart, onOpenQuote }) {
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
             aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex h-11 w-11 cursor-pointer touch-manipulation select-none items-center justify-center rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface transition-colors duration-state-change hover:border-light-primary lg:hidden"
+            className="inline-flex h-11 w-11 cursor-pointer touch-manipulation select-none items-center justify-center rounded border border-white/70 bg-white/60 text-light-on-surface backdrop-blur-md transition-colors duration-state-change hover:border-light-primary lg:hidden"
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -73,7 +73,7 @@ export default function Header({ cartCount, onOpenCart, onOpenQuote }) {
 
       <div
         id="mobile-nav"
-        className={`left-0 right-0 w-full box-border border-t border-brand-deep/10 bg-light-surface-container-lowest px-4 shadow-lg sm:px-6 lg:hidden ${
+        className={`left-0 right-0 w-full box-border border-t border-white/60 bg-white/85 px-4 shadow-lg backdrop-blur-xl sm:px-6 lg:hidden ${
           menuOpen ? 'block' : 'hidden'
         }`}
       >

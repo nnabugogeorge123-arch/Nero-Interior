@@ -38,7 +38,7 @@ export default function App() {
         <Hero onOpenQuote={openQuote} />
         <Services onOpenQuote={openQuote} />
         <Workflow />
-        <Shop onAddToCart={addToCart} onBuyNow={addToCart} />
+        <Shop onAddToCart={addToCart} onBuyNow={(product) => openQuote(product.name)} />
         <ContractBanner onOpenQuote={openQuote} />
       </main>
 

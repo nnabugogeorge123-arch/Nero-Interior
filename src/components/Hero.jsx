@@ -1,40 +1,51 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import SmartImage from './SmartImage.jsx';
+import useCatalog from '../lib/useCatalog.js';
 import { SITE } from '../data/site.js';
-import { HERO_SLIDES } from '../data/catalog.js';
 
 const SLIDE_MS = 5200;
 
+const PILL_BASE =
+  'inline-flex min-h-[44px] max-w-full items-center justify-center rounded-full border px-3 font-label text-label-sm';
+
 export default function Hero({ onOpenQuote }) {
+  const { heroSlides } = useCatalog();
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const pillsRef = useRef([]);
 
+  const count = heroSlides.length;
+  const current = count ? Math.min(active, count - 1) : 0;
+
   useEffect(() => {
-    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (paused || count < 2) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const timer = window.setInterval(
-      () => setActive((index) => (index + 1) % HERO_SLIDES.length),
+      () => setActive((index) => (index + 1) % count),
       SLIDE_MS
     );
     return () => window.clearInterval(timer);
-  }, [paused]);
+  }, [paused, count]);
 
   const onPillKeyDown = (event, index) => {
     if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
     event.preventDefault();
     const step = event.key === 'ArrowRight' ? 1 : -1;
-    const next = (index + step + HERO_SLIDES.length) % HERO_SLIDES.length;
+    const next = (index + step + count) % count;
     setActive(next);
     pillsRef.current[next]?.focus();
   };
 
   return (
-    <section id="home" className="scroll-mt-24 bg-light-surface py-12 lg:py-20">
+    <section id="home" className="relative isolate scroll-mt-24 overflow-hidden bg-light-surface py-12 lg:py-20">
+      <span aria-hidden="true" className="ambient-orb -left-24 -top-24 h-72 w-72 sm:h-96 sm:w-96" />
+      <span aria-hidden="true" className="ambient-orb -bottom-32 -right-20 h-80 w-80 sm:h-[26rem] sm:w-[26rem]" />
+
       <div className="shell grid grid-cols-1 items-center gap-gutter-xl lg:grid-cols-12 lg:gap-12">
-        <div className="flex flex-col items-start gap-gutter-lg lg:col-span-6">
-          <span className="inline-flex items-center gap-2 rounded-full bg-brushed-gold/10 px-3.5 py-1.5 font-label text-label-md font-semibold uppercase tracking-[0.15em] text-light-secondary">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+        <div className="flex min-w-0 flex-col items-start gap-gutter-lg lg:col-span-6">
+          <span className="glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 font-label text-label-md font-semibold uppercase tracking-[0.15em] text-light-secondary">
+            <span className="h-1.5 w-1.5 rounded-full bg-royal-blue" aria-hidden="true" />
             {SITE.tagline}
           </span>
 
@@ -66,19 +77,21 @@ export default function Hero({ onOpenQuote }) {
 
         <div className="min-w-0 max-w-full lg:col-span-6">
           <div
-            className="max-w-full overflow-hidden rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-3 shadow-frame"
+            className="glass-surface max-w-full overflow-hidden rounded-lg p-3"
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
             onFocusCapture={() => setPaused(true)}
             onBlurCapture={() => setPaused(false)}
           >
             <div className="relative aspect-[4/3] w-full overflow-hidden rounded bg-light-surface-container-low">
-              {HERO_SLIDES.map((slide, index) => (
+              {heroSlides.map((slide, index) => (
                 <div
                   key={slide.id}
-                  aria-hidden={index !== active}
+                  aria-hidden={index !== current}
                   className={`absolute inset-0 transition-opacity duration-[1100ms] ease-out ${
-                    index === active ? 'opacity-100' : 'opacity-0'
+                    index === current
+                      ? 'opacity-100 animate-[neroFocusIn_900ms_ease-out_both]'
+                      : 'opacity-0'
                   }`}
                 >
                   <SmartImage
@@ -86,25 +99,29 @@ export default function Hero({ onOpenQuote }) {
                     alt={slide.alt}
                     eager={index === 0}
                     className={`h-full w-full object-cover ${
-                      index === active ? 'animate-[neroSlowZoom_11s_ease-out_both]' : ''
+                      index === current ? 'animate-[neroSlowZoom_11s_ease-out_both]' : ''
                     }`}
                   />
 
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-brand-deep/90 via-brand-deep/40 to-transparent px-4 pb-4 pt-10 sm:px-5 sm:pt-14">
-                    <p
-                      className={`max-w-prose font-body text-body-md text-dark-on-surface ${
-                        index === active ? 'animate-[neroRiseIn_700ms_ease-out_both]' : 'opacity-0'
-                      }`}
-                    >
-                      {slide.caption}
-                    </p>
-                  </div>
+                  {slide.caption ? (
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-executive-navy/90 via-executive-navy/40 to-transparent px-4 pb-4 pt-10 sm:px-5 sm:pt-14">
+                      <p
+                        className={`max-w-prose font-body text-body-md text-ice-alabaster ${
+                          index === current
+                            ? 'animate-[neroRiseIn_700ms_ease-out_both]'
+                            : 'opacity-0'
+                        }`}
+                      >
+                        {slide.caption}
+                      </p>
+                    </div>
+                  ) : null}
                 </div>
               ))}
 
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-0 w-1/2 animate-[neroSheen_6.5s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-alabaster-white/40 to-transparent"
+                className="pointer-events-none absolute inset-y-0 left-0 w-1/2 animate-[neroSheen_6.5s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-ice-alabaster/40 to-transparent"
               />
             </div>
           </div>
@@ -114,23 +131,19 @@ export default function Hero({ onOpenQuote }) {
             aria-label="Hero showcase slides"
             className="mt-gutter-md flex max-w-full flex-wrap items-center justify-center gap-1"
           >
-            {HERO_SLIDES.map((slide, index) => (
+            {heroSlides.map((slide, index) => (
               <button
                 key={slide.id}
                 type="button"
                 role="tab"
-                aria-selected={index === active}
-                tabIndex={index === active ? 0 : -1}
+                aria-selected={index === current}
+                tabIndex={index === current ? 0 : -1}
                 ref={(node) => {
                   pillsRef.current[index] = node;
                 }}
                 onKeyDown={(event) => onPillKeyDown(event, index)}
                 onClick={() => setActive(index)}
-                className={`inline-flex min-h-[44px] max-w-full cursor-pointer touch-manipulation select-none items-center justify-center rounded-full border px-3 font-label text-label-sm transition-colors duration-state-change ease-state-change ${
-                  index === active
-                    ? 'border-transparent bg-light-primary text-light-on-primary'
-                    : 'border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:border-brushed-gold hover:text-light-secondary'
-                }`}
+                className={`${PILL_BASE} ${index === current ? 'glass-pill-active' : 'glass-pill'}`}
               >
                 {slide.label}
               </button>

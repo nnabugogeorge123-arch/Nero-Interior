@@ -1,26 +1,56 @@
 import { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Loader2, X } from 'lucide-react';
 import useDismiss from '../lib/useDismiss.js';
+import { submitCustomerRequest } from '../lib/supabase';
 import { QUOTE_SCOPES } from '../data/catalog.js';
+import { SITE } from '../data/site.js';
+import { whatsappLink } from '../lib/format.js';
 
 export default function QuoteModal({ open, subject, onClose }) {
-  const [submitted, setSubmitted] = useState(false);
+  const [status, setStatus] = useState('idle');
+  const [failure, setFailure] = useState('');
   const firstFieldRef = useRef(null);
 
   useDismiss(open, onClose);
 
   useEffect(() => {
-    if (!open) return;
-    setSubmitted(false);
+    if (!open) return undefined;
+    setStatus('idle');
+    setFailure('');
     const focusTimer = window.setTimeout(() => firstFieldRef.current?.focus(), 50);
     return () => window.clearTimeout(focusTimer);
   }, [open, subject]);
 
   if (!open) return null;
 
+  const sending = status === 'sending';
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const read = (key) => String(data.get(key) ?? '').trim();
+
+    setStatus('sending');
+    const result = await submitCustomerRequest({
+      full_name: read('full_name'),
+      phone: read('phone'),
+      email: read('email') || null,
+      project_scale: read('project_scale'),
+      service_or_item: subject,
+      notes: read('notes'),
+    });
+
+    if (result.ok) {
+      setStatus('done');
+      return;
+    }
+    setFailure(result.message || 'The studio desk could not be reached.');
+    setStatus('error');
+  };
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-brand-deep/60 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-executive-navy/60 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="quote-modal-title"
@@ -28,7 +58,7 @@ export default function QuoteModal({ open, subject, onClose }) {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="relative flex max-h-[90vh] w-full max-w-lg flex-col gap-gutter-lg overflow-y-auto rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-6 shadow-overlay sm:p-8">
+      <div className="relative flex max-h-[90vh] w-full max-w-lg min-w-0 flex-col gap-gutter-lg overflow-y-auto rounded-lg border border-white/70 bg-white/90 p-6 shadow-overlay backdrop-blur-xl sm:p-8">
         <button
           type="button"
           onClick={onClose}
@@ -38,9 +68,9 @@ export default function QuoteModal({ open, subject, onClose }) {
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
 
-        {submitted ? (
+        {status === 'done' ? (
           <div className="flex flex-col items-center gap-4 py-8 text-center">
-            <CheckCircle2 className="mx-auto h-12 w-12 text-accent" aria-hidden="true" />
+            <CheckCircle2 className="mx-auto h-12 w-12 text-royal-blue" aria-hidden="true" />
             <h3 className="font-headline text-headline-md text-brand-deep">
               Project Brief Received
             </h3>
@@ -55,20 +85,14 @@ export default function QuoteModal({ open, subject, onClose }) {
           </div>
         ) : (
           <>
-            <div className="flex flex-col gap-gutter-xs pr-10">
+            <div className="flex min-w-0 flex-col gap-gutter-xs pr-10">
               <span className="eyebrow text-light-secondary">Nero Interior Project Desk</span>
               <h3 id="quote-modal-title" className="font-headline text-headline-md text-brand-deep">
                 {subject}
               </h3>
             </div>
 
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                setSubmitted(true);
-              }}
-              className="flex flex-col gap-gutter-md"
-            >
+            <form onSubmit={handleSubmit} className="flex min-w-0 flex-col gap-gutter-md">
               <div className="flex flex-col gap-gutter-xs">
                 <label htmlFor="quote-name" className="font-label text-label-lg text-light-on-surface">
                   Full Name or Firm
@@ -76,8 +100,10 @@ export default function QuoteModal({ open, subject, onClose }) {
                 <input
                   ref={firstFieldRef}
                   id="quote-name"
+                  name="full_name"
                   type="text"
                   required
+                  autoComplete="name"
                   placeholder="e.g. Tunde Bakare / Studio Arc"
                   className="field"
                 />
@@ -89,9 +115,25 @@ export default function QuoteModal({ open, subject, onClose }) {
                 </label>
                 <input
                   id="quote-contact"
+                  name="phone"
                   type="tel"
                   required
+                  autoComplete="tel"
                   placeholder="e.g. +234 800 000 0000"
+                  className="field"
+                />
+              </div>
+
+              <div className="flex flex-col gap-gutter-xs">
+                <label htmlFor="quote-email" className="font-label text-label-lg text-light-on-surface">
+                  Email <span className="text-light-on-surface-variant">(optional)</span>
+                </label>
+                <input
+                  id="quote-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="e.g. studio@example.com"
                   className="field"
                 />
               </div>
@@ -100,7 +142,7 @@ export default function QuoteModal({ open, subject, onClose }) {
                 <label htmlFor="quote-scale" className="font-label text-label-lg text-light-on-surface">
                   Project Scale
                 </label>
-                <select id="quote-scale" className="field" defaultValue={QUOTE_SCOPES[0]}>
+                <select id="quote-scale" name="project_scale" className="field" defaultValue={QUOTE_SCOPES[0]}>
                   {QUOTE_SCOPES.map((scope) => (
                     <option key={scope} value={scope}>
                       {scope}
@@ -115,6 +157,7 @@ export default function QuoteModal({ open, subject, onClose }) {
                 </label>
                 <textarea
                   id="quote-scope"
+                  name="notes"
                   rows={3}
                   required
                   placeholder="Share room dimensions, finish preferences, or paste a link to your floor plan..."
@@ -122,10 +165,42 @@ export default function QuoteModal({ open, subject, onClose }) {
                 />
               </div>
 
-              <button type="submit" className="inline-flex min-h-[44px] w-full cursor-pointer touch-manipulation select-none items-center justify-center rounded bg-light-primary px-6 py-3 font-label text-label-lg text-light-on-primary transition-colors duration-state-change ease-state-change hover:bg-brand-deep-2 active:scale-[0.99]"
+              {status === 'error' ? (
+                <div
+                  role="alert"
+                  className="flex flex-wrap items-center gap-gutter-sm rounded border border-light-error/30 bg-light-error/5 px-4 py-3 font-label text-label-md text-light-on-surface"
+                >
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-light-error" aria-hidden="true" />
+                  <span className="min-w-0 flex-1">{failure}</span>
+                  <a
+                    href={whatsappLink(`Nero Interior request: ${subject}`)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-royal-blue underline underline-offset-2"
+                  >
+                    Send on WhatsApp instead
+                  </a>
+                </div>
+              ) : null}
+
+              <button
+                type="submit"
+                disabled={sending}
+                className="inline-flex min-h-[44px] w-full cursor-pointer touch-manipulation select-none items-center justify-center gap-gutter-sm rounded bg-light-primary px-6 py-3 font-label text-label-lg text-light-on-primary transition-colors duration-state-change ease-state-change hover:bg-brand-deep-2 active:scale-[0.99] disabled:cursor-wait disabled:opacity-70"
               >
-                Send Project Request
+                {sending ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    Sending your brief
+                  </>
+                ) : (
+                  'Send Project Request'
+                )}
               </button>
+
+              <p className="font-label text-label-sm text-light-on-surface-variant">
+                {SITE.quoteTurnaround}
+              </p>
             </form>
           </>
         )}

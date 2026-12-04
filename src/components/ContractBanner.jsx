@@ -3,9 +3,12 @@ import { SITE } from '../data/site.js';
 
 export default function ContractBanner({ onOpenQuote }) {
   return (
-    <section id="projects" className="scroll-mt-24 bg-gradient-to-br from-brand-deep to-brand-deep-2 py-16 text-light-on-primary lg:py-20">
+    <section id="projects" className="relative isolate scroll-mt-24 overflow-hidden bg-gradient-to-br from-brand-deep to-brand-deep-2 py-16 text-light-on-primary lg:py-20">
+      <span aria-hidden="true" className="ambient-orb bg-royal-blue/30 -right-24 -top-24 h-80 w-80 sm:h-[30rem] sm:w-[30rem]" />
+      <span aria-hidden="true" className="ambient-orb bg-royal-blue/20 -bottom-32 -left-20 h-72 w-72" />
+
       <div className="shell grid grid-cols-1 items-center gap-gutter-xl lg:grid-cols-12">
-        <div className="flex flex-col gap-gutter-md lg:col-span-8">
+        <div className="flex min-w-0 flex-col gap-gutter-md lg:col-span-8">
           <span className="eyebrow text-brand-soft">
             Architects • Developers • Homeowners
           </span>
@@ -19,7 +22,7 @@ export default function ContractBanner({ onOpenQuote }) {
           </p>
         </div>
 
-        <div className="flex flex-col items-start gap-gutter-md sm:flex-row lg:col-span-4 lg:flex-col lg:items-stretch">
+        <div className="flex min-w-0 max-w-full flex-col items-start gap-gutter-md sm:flex-row lg:col-span-4 lg:flex-col lg:items-stretch">
           <button
             type="button"
             onClick={() => onOpenQuote('Large-Scale / BOQ Project Submission')}
