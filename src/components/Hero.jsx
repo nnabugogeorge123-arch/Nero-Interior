@@ -4,7 +4,7 @@ import SmartImage from './SmartImage.jsx';
 import { SITE } from '../data/site.js';
 import { HERO_SLIDES } from '../data/catalog.js';
 
-const SLIDE_MS = 4500;
+const SLIDE_MS = 5200;
 
 export default function Hero({ onOpenQuote }) {
   const [active, setActive] = useState(0);
@@ -89,6 +89,16 @@ export default function Hero({ onOpenQuote }) {
                       index === active ? 'animate-[neroSlowZoom_11s_ease-out_both]' : ''
                     }`}
                   />
+
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-brand-deep/90 via-brand-deep/40 to-transparent px-4 pb-4 pt-10 sm:px-5 sm:pt-14">
+                    <p
+                      className={`max-w-prose font-body text-body-md text-dark-on-surface ${
+                        index === active ? 'animate-[neroRiseIn_700ms_ease-out_both]' : 'opacity-0'
+                      }`}
+                    >
+                      {slide.caption}
+                    </p>
+                  </div>
                 </div>
               ))}
 

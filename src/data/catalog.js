@@ -156,27 +156,35 @@ export const QUOTE_SCOPES = [
 
 export const HERO_SLIDES = [
   {
-    id: 'on-site',
-    label: 'On-Site Work',
-    image: '/images/service_kitchens.jpg',
-    alt: 'Nero Interior team fitting kitchen cabinetry on site, carcasses levelled and doors aligned',
-  },
-  {
     id: 'commercial',
     label: 'Commercial Contracts',
-    image: '/images/service_commercial.jpg',
-    alt: 'Large-scale commercial interior with panelled joinery fitted across a hotel and office contract',
+    image: '/images/hero_commercial_contracts.jpg',
+    alt: 'Nero Interior installers levelling fluted timber and green panelled millwork with brushed gold trim across a large commercial fit-out',
+    caption:
+      'Batch-built room packages for hotels, offices and estates, priced by BOQ.',
+  },
+  {
+    id: 'on-site',
+    label: 'On-Site Work',
+    image: '/images/hero_onsite_work.jpg',
+    alt: 'A Nero Interior craftsman measuring and scribing a kitchen base unit on site, doors laid out on the dust sheet',
+    caption:
+      'Our own crew on site: every carcass scribed, levelled and aligned.',
   },
   {
     id: 'wardrobes',
     label: 'Wardrobes & Cabinets',
-    image: '/images/service_wardrobes.jpg',
-    alt: 'Floor-to-ceiling custom wardrobe with soft-close doors and integrated lighting',
+    image: '/images/hero_wardrobes.jpg',
+    alt: 'Floor-to-ceiling custom wardrobe in forest green and fluted oak, one section open to lit shelving and soft-close drawers',
+    caption:
+      'Floor-to-ceiling joinery with soft-close hardware and warm motion-strip lighting.',
   },
   {
     id: 'living',
     label: 'Living & Consoles',
-    image: '/images/hero_living_room.jpg',
-    alt: 'Sunlit living room with a Nero Interior sofa, timber console and custom joinery detail',
+    image: '/images/hero_living_console.jpg',
+    alt: 'Sunlit living room with an alabaster sofa, fluted oak media console on a gold frame and a terracotta accent chair',
+    caption:
+      'Ready-to-buy sofas, consoles and media walls to bespoke spec.',
   },
 ];

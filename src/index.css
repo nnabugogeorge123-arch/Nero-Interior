@@ -82,6 +82,19 @@
   }
 }
 
+/* Re-triggers on every slide change because the class is only applied to the
+   active layer, so the caption lifts in rather than simply crossfading. */
+@keyframes neroRiseIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   @keyframes neroSlowZoom {
     from {
@@ -97,6 +110,17 @@
     100% {
       transform: translate3d(-160%, 0, 0) skewX(-14deg);
       opacity: 0;
+    }
+  }
+
+  @keyframes neroRiseIn {
+    from {
+      opacity: 1;
+      transform: none;
+    }
+    to {
+      opacity: 1;
+      transform: none;
     }
   }
 }
