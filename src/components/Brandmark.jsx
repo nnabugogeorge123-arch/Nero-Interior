@@ -4,10 +4,10 @@ function HouseSofaMark({ tone }) {
   const isDark = tone === 'dark';
   return (
     <span
-      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
+      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
         isDark
-          ? 'border-white/20 bg-white/10 text-brand-soft'
-          : 'border-accent/20 bg-accent/10 text-accent'
+          ? 'border border-white/15 bg-white/10 text-alabaster-white'
+          : 'bg-forest-green text-alabaster-white'
       }`}
       aria-hidden="true"
     >
@@ -21,7 +21,15 @@ function HouseSofaMark({ tone }) {
         strokeLinejoin="round"
       >
         <path d="M5 16L18 6L31 16" />
-        <rect x="10" y="18" width="16" height="8" rx="2" fill="currentColor" fillOpacity="0.18" />
+        <rect
+          x="10"
+          y="18"
+          width="16"
+          height="8"
+          rx="2"
+          className="fill-brushed-gold"
+          fillOpacity={isDark ? '0.85' : '1'}
+        />
         <path d="M8 21V27M28 21V27M10 26H26" />
       </svg>
     </span>
@@ -43,7 +51,7 @@ export default function Brandmark({ tone = 'light' }) {
         </span>
         <span
           className={`mt-1 truncate font-label text-[9px] font-semibold uppercase tracking-[0.12em] sm:text-[10px] sm:tracking-[0.18em] ${
-            isDark ? 'text-brand-soft' : 'text-accent'
+            isDark ? 'text-brushed-gold' : 'text-light-secondary'
           }`}
         >
           {SITE.tagline}

@@ -122,7 +122,7 @@ export default function QuoteModal({ open, subject, onClose }) {
                 />
               </div>
 
-              <button type="submit" className="inline-flex min-h-[44px] w-full cursor-pointer touch-manipulation select-none items-center justify-center rounded bg-accent px-6 py-3 font-label text-label-lg text-light-on-primary transition-colors duration-state-change ease-state-change hover:bg-light-primary active:scale-[0.99]"
+              <button type="submit" className="inline-flex min-h-[44px] w-full cursor-pointer touch-manipulation select-none items-center justify-center rounded bg-light-primary px-6 py-3 font-label text-label-lg text-light-on-primary transition-colors duration-state-change ease-state-change hover:bg-brand-deep-2 active:scale-[0.99]"
               >
                 Send Project Request
               </button>

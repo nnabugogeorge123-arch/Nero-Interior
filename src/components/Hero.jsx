@@ -7,7 +7,7 @@ export default function Hero({ onOpenQuote }) {
     <section id="home" className="scroll-mt-24 bg-light-surface py-12 lg:py-20">
       <div className="shell grid grid-cols-1 items-center gap-gutter-xl lg:grid-cols-12 lg:gap-12">
         <div className="flex flex-col items-start gap-gutter-lg lg:col-span-6">
-          <span className="inline-flex items-center gap-2 rounded-full bg-accent/10 px-3.5 py-1.5 font-label text-label-md font-semibold uppercase tracking-[0.15em] text-accent">
+          <span className="inline-flex items-center gap-2 rounded-full bg-brushed-gold/10 px-3.5 py-1.5 font-label text-label-md font-semibold uppercase tracking-[0.15em] text-light-secondary">
             <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
             {SITE.tagline}
           </span>

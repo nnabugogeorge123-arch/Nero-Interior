@@ -6,7 +6,7 @@ export default function Services({ onOpenQuote }) {
   return (
     <section
       id="services"
-      className="scroll-mt-24 border-y border-light-outline-variant bg-light-surface-container-lowest py-16 lg:py-section"
+      className="scroll-mt-24 border-y border-light-outline-variant bg-light-surface py-16 lg:py-section"
     >
       <div className="shell flex flex-col gap-gutter-xl">
         <div className="flex flex-col gap-gutter-md md:flex-row md:items-end md:justify-between">

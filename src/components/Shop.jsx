@@ -21,7 +21,7 @@ export default function Shop({ onAddToCart, onBuyNow }) {
   };
 
   return (
-    <section id="shop" className="scroll-mt-24 border-t border-light-outline-variant bg-light-surface-container-lowest py-16 lg:py-section">
+    <section id="shop" className="scroll-mt-24 border-t border-light-outline-variant bg-light-surface py-16 lg:py-section">
       <div className="shell flex flex-col gap-gutter-xl">
         <div className="flex flex-col gap-gutter-lg lg:flex-row lg:items-end lg:justify-between">
           <div className="flex max-w-2xl flex-col gap-gutter-sm">
@@ -83,7 +83,7 @@ export default function Shop({ onAddToCart, onBuyNow }) {
                   alt={`${product.name} in ${product.finish.toLowerCase()}, a ready-to-buy piece from Nero Interior`}
                   className="h-full w-full object-cover"
                 />
-                <span className="absolute left-3 top-3 rounded-full bg-accent px-3 py-1 font-label text-label-md text-white shadow-sm">
+                <span className="absolute left-3 top-3 rounded-full bg-brushed-gold px-3 py-1 font-label text-label-md text-deep-charcoal shadow-sm">
                   {product.tag}
                 </span>
               </div>

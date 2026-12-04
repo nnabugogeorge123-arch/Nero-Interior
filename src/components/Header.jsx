@@ -12,7 +12,7 @@ export default function Header({ cartCount, onOpenCart, onOpenQuote }) {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-light-outline-variant bg-light-surface/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-light-outline-variant bg-light-surface-container-lowest/95 backdrop-blur-md">
       <div className="mx-auto box-border flex h-20 w-full max-w-7xl items-center justify-between gap-gutter-sm px-4 sm:px-6 lg:gap-gutter-lg">
         <a href="#home" className="flex h-11 min-w-0 items-center" onClick={() => setMenuOpen(false)}>
           <Brandmark />

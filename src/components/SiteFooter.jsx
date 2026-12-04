@@ -29,7 +29,7 @@ export default function SiteFooter() {
             href={whatsappLink('Hello Nero Interior, I would like to place an order or request a quote.')}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] cursor-pointer touch-manipulation select-none items-center gap-gutter-sm rounded bg-accent px-5 py-2.5 font-label text-label-lg text-light-on-primary transition-colors duration-state-change hover:bg-light-primary"
+            className="inline-flex min-h-[44px] cursor-pointer touch-manipulation select-none items-center gap-gutter-sm rounded bg-brushed-gold px-5 py-2.5 font-label text-label-lg text-deep-charcoal transition-colors duration-state-change hover:bg-light-secondary hover:text-light-on-secondary"
           >
             <MessageCircle className="h-5 w-5" aria-hidden="true" />
             WhatsApp Direct Order

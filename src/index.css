@@ -19,7 +19,7 @@
   }
 
   :focus-visible {
-    @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-light-surface;
+    @apply outline-none ring-2 ring-light-secondary ring-offset-2 ring-offset-light-surface;
   }
 }
 
@@ -33,7 +33,7 @@
   }
 
   .btn-primary {
-    @apply inline-flex min-h-[44px] cursor-pointer touch-manipulation select-none items-center justify-center gap-gutter-sm rounded bg-light-primary px-6 py-3 font-label text-label-lg text-light-on-primary transition-colors duration-state-change ease-state-change hover:bg-accent active:scale-[0.99];
+    @apply inline-flex min-h-[44px] cursor-pointer touch-manipulation select-none items-center justify-center gap-gutter-sm rounded bg-light-primary px-6 py-3 font-label text-label-lg text-light-on-primary transition-colors duration-state-change ease-state-change hover:bg-brand-deep-2 active:scale-[0.99];
   }
 
   .btn-secondary {
@@ -45,7 +45,7 @@
   }
 
   .card-surface {
-    @apply rounded border border-light-outline-variant bg-light-surface-container-low transition-colors duration-state-change ease-state-change hover:border-accent/60;
+    @apply rounded border border-light-outline-variant bg-light-surface-container-lowest transition-colors duration-state-change ease-state-change hover:border-brushed-gold/60;
   }
 
   .field {
