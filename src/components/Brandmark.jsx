@@ -31,18 +31,18 @@ function HouseSofaMark({ tone }) {
 export default function Brandmark({ tone = 'light' }) {
   const isDark = tone === 'dark';
   return (
-    <span className="flex items-center gap-3">
+    <span className="flex min-w-0 items-center gap-2.5 sm:gap-3">
       <HouseSofaMark tone={tone} />
-      <span className="flex flex-col">
+      <span className="flex min-w-0 flex-col">
         <span
-          className={`font-headline text-title-lg uppercase tracking-wider leading-none ${
+          className={`truncate font-headline text-title-lg uppercase leading-none tracking-wider ${
             isDark ? 'text-dark-on-surface' : 'text-brand-deep'
           }`}
         >
           {SITE.wordmark}
         </span>
         <span
-          className={`mt-1 font-label text-label-sm font-semibold uppercase tracking-[0.18em] ${
+          className={`mt-1 truncate font-label text-[9px] font-semibold uppercase tracking-[0.12em] sm:text-[10px] sm:tracking-[0.18em] ${
             isDark ? 'text-brand-soft' : 'text-accent'
           }`}
         >

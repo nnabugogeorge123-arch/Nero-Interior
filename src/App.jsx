@@ -31,7 +31,7 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen bg-light-surface font-body text-light-on-surface antialiased">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-light-surface font-body text-light-on-surface antialiased">
       <Header cartCount={cart.length} onOpenCart={setCartOpen} onOpenQuote={openQuote} />
 
       <main>

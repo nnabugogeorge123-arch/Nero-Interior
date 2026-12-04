@@ -13,8 +13,8 @@ export default function Header({ cartCount, onOpenCart, onOpenQuote }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-light-outline-variant bg-light-surface/95 backdrop-blur-md">
-      <div className="shell flex h-20 items-center justify-between gap-gutter-lg">
-        <a href="#home" className="flex h-11 shrink-0 items-center" onClick={() => setMenuOpen(false)}>
+      <div className="mx-auto box-border flex h-20 w-full max-w-7xl items-center justify-between gap-gutter-sm px-4 sm:px-6 lg:gap-gutter-lg">
+        <a href="#home" className="flex h-11 min-w-0 items-center" onClick={() => setMenuOpen(false)}>
           <Brandmark />
         </a>
 
@@ -73,11 +73,11 @@ export default function Header({ cartCount, onOpenCart, onOpenQuote }) {
 
       <div
         id="mobile-nav"
-        className={`border-t border-light-outline-variant bg-light-surface lg:hidden ${
+        className={`left-0 right-0 w-full box-border border-t border-brand-deep/10 bg-light-surface-container-lowest px-4 shadow-lg sm:px-6 lg:hidden ${
           menuOpen ? 'block' : 'hidden'
         }`}
       >
-        <nav aria-label="Mobile navigation" className="shell flex flex-col py-gutter-md">
+        <nav aria-label="Mobile navigation" className="mx-auto flex w-full max-w-7xl flex-col py-gutter-md">
           {NAV_LINKS.map((link) => (
             <a
               key={link.id}

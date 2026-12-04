@@ -5,10 +5,13 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    @apply max-w-full overflow-x-hidden;
   }
 
+  /* clip, not hidden: `overflow-x: hidden` here would make body a scroll
+     container and stop the sticky header from sticking. */
   body {
-    @apply bg-light-surface font-body text-light-on-surface antialiased;
+    @apply max-w-full overflow-x-clip bg-light-surface font-body text-light-on-surface antialiased;
   }
 
   ::selection {
