@@ -48,14 +48,6 @@
     @apply inline-flex min-h-[44px] cursor-pointer touch-manipulation select-none items-center justify-center gap-gutter-sm rounded border border-white/40 bg-white/5 px-6 py-3 font-label text-label-lg text-crisp-white backdrop-blur-md transition-colors duration-state-change ease-state-change hover:border-brand-soft hover:bg-white/15 active:scale-[0.99];
   }
 
-  /* Sits between the hero photograph and its copy: the scrim alone cannot
-     guarantee contrast because two of the four slides are near-white, so the
-     text block gets its own dark frost. At 60% over a pure-white photo pixel
-     the body copy still measures about 8:1. */
-  .glass-panel {
-    @apply rounded-lg border border-white/15 bg-executive-navy/60 p-5 shadow-overlay backdrop-blur-xl sm:p-7;
-  }
-
   .card-surface {
     @apply rounded border border-light-outline-variant bg-light-surface-container-lowest transition-colors duration-state-change ease-state-change hover:border-royal-blue/60;
   }
@@ -68,17 +60,6 @@
      so a blurred circle can never widen the page. */
   .ambient-orb {
     @apply pointer-events-none absolute -z-10 rounded-full bg-royal-blue/10 blur-3xl;
-  }
-
-  /* The switcher pills sit directly on the hero photograph, so they take the
-     panel's dark frost rather than the light-surface one: white label on navy
-     glass, solid white when active. */
-  .glass-pill {
-    @apply cursor-pointer touch-manipulation select-none border border-white/25 bg-executive-navy/60 text-ice-alabaster backdrop-blur-md transition-colors duration-state-change ease-state-change hover:border-white/60 hover:bg-executive-navy/75;
-  }
-
-  .glass-pill-active {
-    @apply cursor-pointer touch-manipulation select-none border border-transparent bg-crisp-white text-executive-navy shadow-glass backdrop-blur-md transition-colors duration-state-change ease-state-change;
   }
 }
 
