@@ -153,3 +153,20 @@ export const QUOTE_SCOPES = [
   'Full Home / Duplex Joinery Fit-Out',
   'Large-Scale Commercial / Hotel / Estate Contract',
 ];
+
+export const HERO_SLIDES = [
+  {
+    id: 'residential',
+    label: 'Residential Craftsmanship',
+    caption: 'Bespoke wardrobes, consoles and living pieces, built to millimetre.',
+    image: '/images/hero_living_room.jpg',
+    alt: 'Sunlit residential living room with a Nero Interior sofa, timber console and custom joinery detail',
+  },
+  {
+    id: 'commercial',
+    label: 'Commercial Contracts',
+    caption: 'Multi-unit hotel, office and estate fit-outs delivered in phases.',
+    image: '/images/service_commercial.jpg',
+    alt: 'Large-scale commercial interior with panelled joinery fitted across a hotel and office contract',
+  },
+];

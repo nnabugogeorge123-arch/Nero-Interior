@@ -52,3 +52,42 @@
     @apply w-full rounded border-light-outline-variant bg-light-surface font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-light-primary;
   }
 }
+
+/* Ken Burns drift for the hero showcase; stays inside the frame because the
+   layer is scaled up from the start, so no edge is ever exposed. */
+@keyframes neroSlowZoom {
+  from {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.12) translate3d(-1.5%, -1.5%, 0);
+  }
+}
+
+@keyframes neroBadgeFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes neroSlowZoom {
+    from {
+      transform: scale(1.04);
+    }
+    to {
+      transform: scale(1.04);
+    }
+  }
+
+  @keyframes neroBadgeFloat {
+    0%,
+    100% {
+      transform: none;
+    }
+  }
+}
