@@ -4,12 +4,12 @@ import SmartImage from './SmartImage.jsx';
 import { SITE } from '../data/site.js';
 import { HERO_SLIDES } from '../data/catalog.js';
 
-const SLIDE_MS = 6000;
+const SLIDE_MS = 4500;
 
 export default function Hero({ onOpenQuote }) {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
-  const dotsRef = useRef([]);
+  const pillsRef = useRef([]);
 
   useEffect(() => {
     if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
@@ -20,13 +20,13 @@ export default function Hero({ onOpenQuote }) {
     return () => window.clearInterval(timer);
   }, [paused]);
 
-  const onDotKeyDown = (event, index) => {
+  const onPillKeyDown = (event, index) => {
     if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
     event.preventDefault();
     const step = event.key === 'ArrowRight' ? 1 : -1;
     const next = (index + step + HERO_SLIDES.length) % HERO_SLIDES.length;
     setActive(next);
-    dotsRef.current[next]?.focus();
+    pillsRef.current[next]?.focus();
   };
 
   return (
@@ -92,46 +92,39 @@ export default function Hero({ onOpenQuote }) {
                 </div>
               ))}
 
-              <span className="absolute left-4 top-4 animate-[neroBadgeFloat_5s_ease-in-out_infinite] rounded-full border border-brushed-gold/40 bg-brand-deep/85 px-3 py-1.5 font-label text-label-sm font-semibold uppercase tracking-[0.14em] text-alabaster-white backdrop-blur-sm">
-                {HERO_SLIDES[active].label}
-              </span>
-
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-brand-deep/85 via-brand-deep/30 to-transparent px-4 pb-14 pt-12 sm:px-5">
-                <p className="max-w-prose font-body text-body-md text-dark-on-surface">
-                  {HERO_SLIDES[active].caption}
-                </p>
-              </div>
-
-              <div
-                role="tablist"
-                aria-label="Hero showcase slides"
-                className="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center"
-              >
-                {HERO_SLIDES.map((slide, index) => (
-                  <button
-                    key={slide.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={index === active}
-                    tabIndex={index === active ? 0 : -1}
-                    ref={(node) => {
-                      dotsRef.current[index] = node;
-                    }}
-                    onKeyDown={(event) => onDotKeyDown(event, index)}
-                    onClick={() => setActive(index)}
-                    aria-label={`Show ${slide.label}`}
-                    className="inline-flex h-11 w-11 cursor-pointer touch-manipulation select-none items-center justify-center"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`h-2 rounded-full transition-all duration-state-change ease-state-change ${
-                        index === active ? 'w-6 bg-brushed-gold' : 'w-2 bg-alabaster-white/60'
-                      }`}
-                    />
-                  </button>
-                ))}
-              </div>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 w-1/2 animate-[neroSheen_6.5s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-alabaster-white/40 to-transparent"
+              />
             </div>
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="Hero showcase slides"
+            className="mt-gutter-md flex max-w-full flex-wrap items-center justify-center gap-1"
+          >
+            {HERO_SLIDES.map((slide, index) => (
+              <button
+                key={slide.id}
+                type="button"
+                role="tab"
+                aria-selected={index === active}
+                tabIndex={index === active ? 0 : -1}
+                ref={(node) => {
+                  pillsRef.current[index] = node;
+                }}
+                onKeyDown={(event) => onPillKeyDown(event, index)}
+                onClick={() => setActive(index)}
+                className={`inline-flex min-h-[44px] max-w-full cursor-pointer touch-manipulation select-none items-center justify-center rounded-full border px-3 font-label text-label-sm transition-colors duration-state-change ease-state-change ${
+                  index === active
+                    ? 'border-transparent bg-light-primary text-light-on-primary'
+                    : 'border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:border-brushed-gold hover:text-light-secondary'
+                }`}
+              >
+                {slide.label}
+              </button>
+            ))}
           </div>
         </div>
       </div>

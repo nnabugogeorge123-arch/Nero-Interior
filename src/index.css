@@ -64,13 +64,21 @@
   }
 }
 
-@keyframes neroBadgeFloat {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
+@keyframes neroSheen {
+  0% {
+    transform: translate3d(-160%, 0, 0) skewX(-14deg);
+    opacity: 0;
   }
-  50% {
-    transform: translate3d(0, -5px, 0);
+  12% {
+    opacity: 0.5;
+  }
+  40% {
+    opacity: 0.5;
+  }
+  55%,
+  100% {
+    transform: translate3d(160%, 0, 0) skewX(-14deg);
+    opacity: 0;
   }
 }
 
@@ -84,10 +92,11 @@
     }
   }
 
-  @keyframes neroBadgeFloat {
+  @keyframes neroSheen {
     0%,
     100% {
-      transform: none;
+      transform: translate3d(-160%, 0, 0) skewX(-14deg);
+      opacity: 0;
     }
   }
 }
