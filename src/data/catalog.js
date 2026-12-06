@@ -1,44 +1,14 @@
+// Ids are stable and match the rows in supabase/seed_service_items.sql, so the
+// admin console edits these same cards instead of creating duplicates.
 export const SERVICES = [
-  {
-    id: 'wardrobes',
-    category: 'Residential Joinery',
-    timeline: '2–4 Weeks',
-    title: 'Custom Wardrobes & Walk-In Closets',
-    description:
-      'Floor-to-ceiling hinged, sliding, or open walk-in systems engineered with 18mm moisture-resistant boards, velvet-lined jewelry drawers, fluted glass fronts, and warm LED motion strips.',
-    specHighlight: 'Blum / Hettich Soft-Close Hardware',
-    image: '/images/service_wardrobes.jpg',
-  },
-  {
-    id: 'kitchens',
-    category: 'Architectural Kitchens',
-    timeline: '3–5 Weeks',
-    title: 'Modern Kitchen Cabinets & Islands',
-    description:
-      'Built on marine-grade waterproof carcasses with matte lacquer, timber veneer, or high-pressure laminate doors—integrated seamlessly with quartz, granite, and built-in appliances.',
-    specHighlight: 'Marine Ply Carcass + Pull-Out Pantries',
-    image: '/images/service_kitchens.jpg',
-  },
-  {
-    id: 'consoles',
-    category: 'Living & Lounge',
-    timeline: '1–2 Weeks',
-    title: 'TV Consoles & Feature Media Walls',
-    description:
-      'Architectural media walls combining vertical fluted oak slats, sintered stone backing, concealed ventilation, and floating credenzas with zero visible cabling.',
-    specHighlight: 'Concealed Routing + Ambient Backlighting',
-    image: '/images/service_media_wall.jpg',
-  },
-  {
-    id: 'industrial',
-    category: 'Commercial & Hospitality',
-    timeline: 'Turnkey Scale',
-    title: 'Large-Scale & Industrial Contracts',
-    description:
-      'Batch-engineered room packages for hotels, serviced apartments, executive offices, and real estate developments—complete with BOQ pricing and phased site delivery.',
-    specHighlight: 'BOQ / CAD Specs + Multi-Unit Production',
-    image: '/images/service_commercial.jpg',
-  },
+  { id: 'kitchen-cabinets', title: 'Kitchen Cabinets' },
+  { id: 'wardrobes', title: 'Wardrobes' },
+  { id: 'tv-consoles', title: 'TV Consoles' },
+  { id: 'workstations', title: 'Workstations / Office Tables' },
+  { id: 'couches', title: 'Couches / Sofas' },
+  { id: 'partitions', title: 'Office Partitions' },
+  { id: 'shelves', title: 'Shelves & Storage Units' },
+  { id: 'doors', title: 'Doors & Other Plywood Jobs' },
 ];
 
 export const WORKFLOW_STEPS = [

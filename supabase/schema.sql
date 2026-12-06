@@ -19,7 +19,7 @@ create table if not exists public.services (
   title           text not null,
   description     text,
   spec_highlight  text,
-  image           text not null,
+  image           text,
   sort_order      integer not null default 0
 );
 

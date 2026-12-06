@@ -12,17 +12,19 @@ const TABS = [
     label: 'Services',
     idPrefix: 'svc',
     Icon: ClipboardList,
-    blurb: 'The bespoke joinery cards on the storefront. Each card needs a title and a photo or it will not render.',
+    blurb:
+      'The “What We Do” job cards on the storefront. The title is what the customer taps and what arrives in the lead, so keep it the exact job name.',
     fields: [
-      { name: 'title', label: 'Card title', placeholder: 'Floor-to-Ceiling Wardrobes' },
-      { name: 'category', label: 'Category', placeholder: 'Bespoke Joinery' },
-      { name: 'timeline', label: 'Timeline', placeholder: '10–14 working days' },
-      { name: 'description', label: 'Description', type: 'textarea', rows: 3 },
-      { name: 'spec_highlight', label: 'Spec highlight', placeholder: 'Soft-close hardware as standard' },
-      { name: 'image', label: 'Photo', type: 'image', folder: 'services' },
+      {
+        name: 'title',
+        label: 'Job name',
+        placeholder: 'Kitchen Cabinets',
+        hint: 'Shown on the card and pre-filled in the quote request.',
+      },
+      { name: 'description', label: 'Short note (optional)', type: 'textarea', rows: 2 },
     ],
-    blank: () => ({ title: '', category: 'Bespoke Joinery', timeline: '', description: '', spec_highlight: '', image: '' }),
-    validate: (row) => (row.title.trim() && row.image.trim() ? '' : 'A service card needs a title and a photo.'),
+    blank: () => ({ title: '', description: '' }),
+    validate: (row) => (row.title.trim() ? '' : 'A service card needs a job name.'),
   },
   {
     id: 'products',
@@ -160,6 +162,8 @@ function CardTable({ tab }) {
     }
   }
 
+  const hasImage = tab.fields.some((field) => field.type === 'image');
+
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-gutter-md">
@@ -220,7 +224,7 @@ function CardTable({ tab }) {
               </div>
             </div>
 
-            <div className="grid gap-gutter-md lg:grid-cols-2">
+            <div className={hasImage ? 'grid gap-gutter-md lg:grid-cols-2' : 'min-w-0'}>
               <div className="flex min-w-0 flex-col gap-gutter-md">
                 {tab.fields
                   .filter((field) => field.type !== 'image')
@@ -228,17 +232,19 @@ function CardTable({ tab }) {
                     <FieldInput key={field.name} field={field} row={row} onPatch={patch} />
                   ))}
               </div>
-              {tab.fields
-                .filter((field) => field.type === 'image')
-                .map((field) => (
-                  <ImageField
-                    key={field.name}
-                    label={field.label}
-                    folder={field.folder}
-                    value={row[field.name]}
-                    onChange={(image) => patch(row.key, { [field.name]: image })}
-                  />
-                ))}
+              {hasImage
+                ? tab.fields
+                    .filter((field) => field.type === 'image')
+                    .map((field) => (
+                      <ImageField
+                        key={field.name}
+                        label={field.label}
+                        folder={field.folder}
+                        value={row[field.name]}
+                        onChange={(image) => patch(row.key, { [field.name]: image })}
+                      />
+                    ))
+                : null}
             </div>
           </li>
         ))}

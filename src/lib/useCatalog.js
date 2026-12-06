@@ -32,15 +32,11 @@ function mapSlides(rows) {
 
 function mapServices(rows) {
   const services = (rows || [])
-    .filter((row) => keep(row) && row.title && toImageUrl(row.image))
+    .filter((row) => keep(row) && row.title)
     .map((row) => ({
       id: String(row.id ?? row.title),
-      category: row.category || 'Bespoke Joinery',
-      timeline: row.timeline || '',
       title: row.title,
       description: row.description || '',
-      specHighlight: row.spec_highlight || row.specHighlight || '',
-      image: toImageUrl(row.image),
     }));
   return services.length ? services : DEFAULTS.services;
 }
@@ -64,6 +60,10 @@ function mapProducts(rows) {
 // One request for the whole site, shared by every section that calls the hook.
 let sharedPromise = null;
 
+// PostgREST gives no guaranteed order, so the console's sort_order is applied here.
+const byOrder = (rows) =>
+  [...(rows || [])].sort((a, b) => (Number(a?.sort_order) || 0) - (Number(b?.sort_order) || 0));
+
 function loadCatalog() {
   if (!sharedPromise) {
     sharedPromise = Promise.all([
@@ -72,9 +72,9 @@ function loadCatalog() {
       selectRows('products'),
     ])
       .then(([slides, services, products]) => ({
-        heroSlides: mapSlides(slides),
-        services: mapServices(services),
-        products: mapProducts(products),
+        heroSlides: mapSlides(byOrder(slides)),
+        services: mapServices(byOrder(services)),
+        products: mapProducts(byOrder(products)),
       }))
       .catch(() => DEFAULTS);
   }

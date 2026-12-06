@@ -9,7 +9,7 @@ Three sections:
 | Section | Table | What you can do |
 | --- | --- | --- |
 | Hero Animation Manager | `hero_slides` | Upload on-site crew and project photos, edit the scene label and description, reorder or delete scenes. |
-| Services & Products | `services`, `products` | Upload real photos, correct Naira prices, flip a piece between In Stock / Made to Order / Sold Out, reorder cards. |
+| Services & Products | `services`, `products` | Rename the "What We Do" job cards, add a short note, reorder them; upload real photos, correct Naira prices, flip a piece between In Stock / Made to Order / Sold Out. |
 | Leads & Orders | `customer_requests` | Read every quote and buy-now submission, filter by New Lead / Quoted / In Production / Completed, open WhatsApp with a follow-up already typed. |
 
 ## Repository layout
@@ -18,6 +18,7 @@ Three sections:
 Nero-Interior/
 ├─ index.html, src/, public/        ← storefront
 ├─ supabase/schema.sql              ← tables + anonymous storefront policies
+├─ supabase/seed_service_items.sql  ← the eight "What We Do" job cards
 └─ admin/                           ← this console (own package.json, own build)
    ├─ src/
    ├─ netlify.toml                  ← path filter, keeps the two sites' builds apart
@@ -31,7 +32,11 @@ code or copy.
 ## Prerequisites
 
 The storefront's schema must already be applied. If it is not, run `supabase/schema.sql` first, then
-`admin/supabase/admin_setup.sql`. Both run against the **same** Supabase project.
+`supabase/seed_service_items.sql` and `admin/supabase/admin_setup.sql`. All three run against the
+**same** Supabase project.
+
+Skipping `seed_service_items.sql` matters: any rows already in `services` outrank the eight names
+compiled into the storefront bundle, so the old four-card list would keep showing in production.
 
 ## 1. Environment
 
