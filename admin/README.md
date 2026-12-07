@@ -4,12 +4,13 @@ Private back office for the Nero Interior storefront. It lives in the **`admin/`
 same repository** as the shop and deploys to its **own Netlify site**, so a shopper following links
 on the storefront can never reach it.
 
-Three sections:
+Three sections (Site Media shares the Services & Products tab):
 
 | Section | Table | What you can do |
 | --- | --- | --- |
 | Hero Animation Manager | `hero_slides` | Upload on-site crew and project photos, edit the scene label and description, reorder or delete scenes. |
 | Services & Products | `services`, `products` | Rename the "What We Do" job cards, add a short note, reorder them; upload real photos, correct Naira prices, flip a piece between In Stock / Made to Order / Sold Out. |
+| Site Media | `site_media` | Swap the "What We Do" band's feature photo without touching the hero rotation. Empty image = the storefront keeps its bundled `public/images/workshop-bench.jpg`. |
 | Leads & Orders | `customer_requests` | Read every quote and buy-now submission, filter by New Lead / Quoted / In Production / Completed, open WhatsApp with a follow-up already typed. |
 
 ## Repository layout

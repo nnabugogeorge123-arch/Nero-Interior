@@ -1,5 +1,15 @@
 import { useEffect, useState } from 'react';
-import { ArrowDown, ArrowUp, Boxes, ClipboardList, Loader2, Plus, Save, Trash2 } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  Boxes,
+  ClipboardList,
+  ImageIcon,
+  Loader2,
+  Plus,
+  Save,
+  Trash2,
+} from 'lucide-react';
 import { commitOrder, deleteRow, listRows, upsertRow } from '../lib/supabase.js';
 import { PRODUCT_CATEGORIES, STOCK_TAGS, formatNaira, newId } from '../lib/constants.js';
 import { ImageField, SelectField, TextField } from './Fields.jsx';
@@ -49,6 +59,32 @@ const TABS = [
       if (!row.image.trim()) return 'A product needs a photo.';
       return '';
     },
+  },
+  {
+    id: 'site-media',
+    table: 'site_media',
+    label: 'Site Media',
+    idPrefix: 'media',
+    Icon: ImageIcon,
+    blurb:
+      'Band images outside the hero and shop — today the “What We Do” feature photo. The topmost row with an image is the one the storefront shows; leave the image empty to fall back to the studio’s own file.',
+    fields: [
+      {
+        name: 'name',
+        label: 'Slot name',
+        placeholder: 'What We Do feature image',
+        hint: 'A label for yourself, so you know where the photo appears.',
+      },
+      {
+        name: 'alt',
+        label: 'Alt text',
+        placeholder: 'Cabinet doors mid-finishing on the workshop bench',
+        hint: 'Read out by screen readers and shown if the photo fails to load.',
+      },
+      { name: 'image', label: 'Photo', type: 'image', folder: 'site' },
+    ],
+    blank: () => ({ name: '', alt: '', image: '' }),
+    validate: (row) => (row.name.trim() ? '' : 'Give the slot a name so you can find it again.'),
   },
 ];
 

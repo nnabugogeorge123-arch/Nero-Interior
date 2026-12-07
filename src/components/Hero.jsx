@@ -64,17 +64,26 @@ export default function Hero({ onOpenQuote }) {
         />
       </div>
 
-      {/* Everything that must stop at the hero's own edge — the readability
-          scrim, the ambient orbs, the joinery frame — stays clipped here. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2] overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0D243C]/65 via-[#0D243C]/25 to-[#0D243C]/55 lg:from-[#0D243C]/75 lg:via-[#0D243C]/30 lg:to-transparent" />
+      {/* The scrim, orbs and frame share the photograph's exact footprint — including
+          the 48px bleed — so nothing in the extended strip is left uncovered. The same
+          mask is applied here, which keeps the frame's hairline legible at ~70% while
+          the bottom of the band still dissolves instead of ending on a hard cut. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 -bottom-12 z-[2] overflow-hidden [mask-image:linear-gradient(to_bottom,black_calc(100%-2.5rem),transparent)] [-webkit-mask-image:linear-gradient(to_bottom,black_calc(100%-2.5rem),transparent)]"
+      >
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0B192C]/65 via-[#0B192C]/45 to-[#0B192C]/85" />
 
-        <span className="absolute -left-24 top-1/4 h-80 w-80 rounded-full bg-royal-blue/25 blur-3xl" />
-        <span className="absolute -bottom-28 -right-16 h-96 w-96 rounded-full bg-royal-blue/20 blur-3xl" />
+        {/* The ambient glows still belong to the hero box alone: they must not stain
+            the light band the photograph bleeds into. */}
+        <div className="absolute inset-x-0 top-0 bottom-12 overflow-hidden">
+          <span className="absolute -left-24 top-1/4 h-80 w-80 rounded-full bg-royal-blue/25 blur-3xl" />
+          <span className="absolute -bottom-28 -right-16 h-96 w-96 rounded-full bg-royal-blue/20 blur-3xl" />
+        </div>
 
         {/* Joinery frame: a hairline inset that reads as a mounted print rather
             than a filled panel, so the photographs stay the subject. */}
-        <span className="absolute inset-3 rounded-2xl border border-white/20 sm:inset-5" />
+        <span className="absolute inset-3 rounded-3xl border border-white/20 sm:inset-5" />
       </div>
 
       <div className="shell relative z-10 flex min-w-0 max-w-full flex-col items-start gap-gutter-lg">

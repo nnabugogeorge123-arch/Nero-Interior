@@ -9,17 +9,13 @@ interface ServiceAndProcessSectionProps {
 
 type ShowcaseSource = { src: string; alt: string };
 
-// Tried in order: whatever the console has set, then the studio's own feature
-// file, then a photograph already in the bundle — so the band never has to show
-// the placeholder artwork.
+// The console's "What We Do" slot wins; this bundled workshop frame is what the
+// band shows until a live image is set, so it can never fall back to the
+// placeholder artwork.
 const BUNDLED_SOURCES: ShowcaseSource[] = [
   {
-    src: '/images/what-we-do-feature.jpg',
-    alt: 'Nero Interior joinery work photographed in the workshop',
-  },
-  {
-    src: '/images/hero_onsite_work.jpg',
-    alt: 'A Nero Interior craftsman measuring and scribing a kitchen base unit on site',
+    src: '/images/workshop-bench.jpg',
+    alt: 'Bespoke cabinet doors mid-finishing on the Nero Interior workshop bench',
   },
 ];
 
@@ -61,15 +57,15 @@ export default function ServiceAndProcessSection({ onOpenQuote }: ServiceAndProc
               </p>
             </div>
 
-            <figure className="m-0 min-w-0 rounded-lg border border-white/70 bg-white/70 p-2 shadow-frame backdrop-blur-xl">
-              <div className="aspect-[16/10] w-full overflow-hidden rounded">
+            <figure className="m-0 min-w-0 rounded-3xl bg-white p-3 shadow-sm">
+              <div className="aspect-[16/10] w-full overflow-hidden rounded-xl">
                 <img
                   src={photo.src}
                   alt={photo.alt}
                   loading="lazy"
                   decoding="async"
                   onError={() => setUnusable((count) => Math.min(count + 1, sources.length - 1))}
-                  className="h-full w-full rounded-2xl object-cover"
+                  className="h-full w-full object-cover"
                 />
               </div>
             </figure>

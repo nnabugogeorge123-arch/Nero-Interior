@@ -31,15 +31,15 @@ function mapSlides(rows) {
   return slides.length ? slides : DEFAULTS.heroSlides;
 }
 
-// The console uploads studio photography through hero_slides, so the "What We Do"
-// showcase band takes the first image that genuinely came from Supabase. Bundled
-// hero slides never qualify, otherwise the band could never fall back.
+// "What We Do" has its own console-managed slot (site_media), so changing the
+// feature photo never has to touch the hero rotation. A missing table or an
+// empty row returns null, and the section falls back to the bundled file.
 function mapShowcase(rows) {
   const live = byOrder(rows).find((row) => keep(row) && toImageUrl(row.image));
   if (!live) return null;
   return {
     image: toImageUrl(live.image),
-    alt: live.alt || live.label || 'Nero Interior joinery work in progress',
+    alt: live.alt || live.name || live.id || 'Nero Interior joinery work in progress',
   };
 }
 
@@ -83,12 +83,13 @@ function loadCatalog() {
       selectRows('hero_slides'),
       selectRows('services'),
       selectRows('products'),
+      selectRows('site_media'),
     ])
-      .then(([slides, services, products]) => ({
+      .then(([slides, services, products, media]) => ({
         heroSlides: mapSlides(byOrder(slides)),
         services: mapServices(byOrder(services)),
         products: mapProducts(byOrder(products)),
-        showcase: mapShowcase(slides),
+        showcase: mapShowcase(media),
       }))
       .catch(() => DEFAULTS);
   }

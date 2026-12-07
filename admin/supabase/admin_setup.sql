@@ -52,6 +52,10 @@ drop policy if exists "studio staff write products" on public.products;
 create policy "studio staff write products" on public.products
   for all to authenticated using (true) with check (true);
 
+drop policy if exists "studio staff write site media" on public.site_media;
+create policy "studio staff write site media" on public.site_media
+  for all to authenticated using (true) with check (true);
+
 -- ---------------------------------------------------------------------------
 -- 3) Storage bucket for uploaded photography
 --
