@@ -9,11 +9,14 @@ interface ServiceAndProcessSectionProps {
 
 type ShowcaseSource = { src: string; alt: string };
 
-// Tried in order: whatever the studio uploaded to Supabase, then their own
-// showcase file, then a photograph already in the bundle — so the band never
-// has to show the placeholder artwork.
+// Tried in order: whatever the console has set, then the studio's own feature
+// file, then a photograph already in the bundle — so the band never has to show
+// the placeholder artwork.
 const BUNDLED_SOURCES: ShowcaseSource[] = [
-  { src: '/images/workshop-showcase.jpg', alt: 'Nero Interior joinery workshop at work' },
+  {
+    src: '/images/what-we-do-feature.jpg',
+    alt: 'Nero Interior joinery work photographed in the workshop',
+  },
   {
     src: '/images/hero_onsite_work.jpg',
     alt: 'A Nero Interior craftsman measuring and scribing a kitchen base unit on site',
@@ -63,7 +66,7 @@ export default function ServiceAndProcessSection({ onOpenQuote }: ServiceAndProc
                   loading="lazy"
                   decoding="async"
                   onError={() => setUnusable((count) => Math.min(count + 1, sources.length - 1))}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full rounded-2xl object-cover"
                 />
               </div>
             </figure>
