@@ -45,7 +45,7 @@
   }
 
   .btn-ghost-dark {
-    @apply inline-flex min-h-[44px] cursor-pointer touch-manipulation select-none items-center justify-center gap-gutter-sm rounded border border-white/40 bg-white/5 px-6 py-3 font-label text-label-lg text-crisp-white backdrop-blur-md transition-colors duration-state-change ease-state-change hover:border-brand-soft hover:bg-white/15 active:scale-[0.99];
+    @apply inline-flex min-h-[44px] cursor-pointer touch-manipulation select-none items-center justify-center gap-gutter-sm rounded border border-white/35 bg-white/15 px-6 py-3 font-label text-label-lg text-crisp-white backdrop-blur-md transition-colors duration-state-change ease-state-change hover:border-brand-soft hover:bg-white/25 active:scale-[0.99];
   }
 
   .card-surface {
