@@ -38,9 +38,12 @@ export default function ServiceAndProcessSection({ onOpenQuote }: ServiceAndProc
 
   return (
     <>
+      {/* No background of its own, and no top hairline: the hero photograph has
+          to be able to slip into this band, and the page root already paints the
+          same ice alabaster behind it. */}
       <section
         id="services"
-        className="relative isolate scroll-mt-24 overflow-hidden border-y border-light-outline-variant bg-light-surface py-16 lg:py-section"
+        className="relative isolate scroll-mt-24 overflow-hidden border-b border-light-outline-variant py-16 lg:py-section"
       >
         <span aria-hidden="true" className="ambient-orb -left-20 top-8 h-72 w-72" />
         <span aria-hidden="true" className="ambient-orb -right-24 bottom-4 h-80 w-80" />

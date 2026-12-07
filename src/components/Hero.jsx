@@ -28,13 +28,15 @@ export default function Hero({ onOpenQuote }) {
   return (
     <section
       id="home"
-      className="relative isolate flex min-h-[102svh] w-full scroll-mt-24 flex-col justify-end overflow-hidden bg-executive-navy pt-12 pb-16 md:min-h-[105vh] md:pb-24 lg:pt-24"
+      className="relative flex min-h-[78svh] w-full scroll-mt-24 items-center overflow-x-clip overflow-y-visible bg-executive-navy py-12 md:min-h-[84vh] lg:py-24"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
     >
-      <div className="absolute inset-0">
+      {/* Only the photograph slips past the hero box; the mask dissolves its last
+          40px so it eases into the section below instead of ending on a cut edge. */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 -bottom-12 z-[1] [mask-image:linear-gradient(to_bottom,black_calc(100%-2.5rem),transparent)] [-webkit-mask-image:linear-gradient(to_bottom,black_calc(100%-2.5rem),transparent)]">
         {heroSlides.map((slide, index) => (
           <div
             key={slide.id}
@@ -62,35 +64,20 @@ export default function Hero({ onOpenQuote }) {
         />
       </div>
 
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0D243C]/65 via-[#0D243C]/25 to-[#0D243C]/55 lg:from-[#0D243C]/75 lg:via-[#0D243C]/30 lg:to-transparent"
-      />
+      {/* Everything that must stop at the hero's own edge — the readability
+          scrim, the ambient orbs, the joinery frame — stays clipped here. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2] overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0D243C]/65 via-[#0D243C]/25 to-[#0D243C]/55 lg:from-[#0D243C]/75 lg:via-[#0D243C]/30 lg:to-transparent" />
 
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-24 top-1/4 h-80 w-80 rounded-full bg-royal-blue/25 blur-3xl"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-28 -right-16 h-96 w-96 rounded-full bg-royal-blue/20 blur-3xl"
-      />
+        <span className="absolute -left-24 top-1/4 h-80 w-80 rounded-full bg-royal-blue/25 blur-3xl" />
+        <span className="absolute -bottom-28 -right-16 h-96 w-96 rounded-full bg-royal-blue/20 blur-3xl" />
 
-      {/* Joinery frame: a hairline inset that reads as a mounted print rather
-          than a filled panel, so the photographs stay the subject. */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-3 rounded-2xl border border-white/20 sm:inset-5"
-      />
+        {/* Joinery frame: a hairline inset that reads as a mounted print rather
+            than a filled panel, so the photographs stay the subject. */}
+        <span className="absolute inset-3 rounded-2xl border border-white/20 sm:inset-5" />
+      </div>
 
-      {/* Bottom edge only: a dark vignette rather than a light wash, so the
-          photograph ends as a frame instead of dissolving into the paper below. */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-36 bg-gradient-to-b from-transparent to-[#0B192C]/40"
-      />
-
-      <div className="shell relative z-20 flex min-w-0 max-w-full flex-col items-start gap-gutter-lg">
+      <div className="shell relative z-10 flex min-w-0 max-w-full flex-col items-start gap-gutter-lg">
         <h1
           className={`font-headline text-display-lg-mobile text-balance text-crisp-white lg:text-display-lg ${TEXT_SHADOW}`}
         >
