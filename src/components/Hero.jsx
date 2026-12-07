@@ -28,18 +28,16 @@ export default function Hero({ onOpenQuote }) {
   return (
     <section
       id="home"
-      className="relative flex min-h-[78svh] w-full scroll-mt-24 items-center overflow-x-clip overflow-y-visible bg-executive-navy py-12 md:min-h-[84vh] lg:py-24"
+      className="relative flex min-h-[76svh] w-full scroll-mt-24 items-center overflow-x-clip overflow-y-visible bg-executive-navy py-12 md:min-h-[82vh] lg:py-24"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
     >
-      {/* One container for the whole backdrop — photograph, navy scrim, glows and
-          joinery frame — so there is no second box whose edge could show. It reaches
-          48px past the hero box, and the last band dissolves into the page's own
-          alabaster rather than into transparency: a mask made the photograph fade
-          while the scrim underneath got darker, which read as a grey step, and cut
-          the frame's bottom hairline in half across it. */}
+      {/* One container for the whole backdrop — photograph, navy scrim, glows and the
+          closing dissolve — so there is no second box whose edge could show. It reaches
+          48px past the hero box purely as an overlay: nothing inside it can move the
+          headline, which is why the bleed is not made from padding. */}
       <div className="pointer-events-none absolute inset-x-0 top-0 -bottom-12 z-[1] overflow-hidden">
         {heroSlides.map((slide, index) => (
           <div
@@ -76,13 +74,16 @@ export default function Hero({ onOpenQuote }) {
           <span className="absolute -bottom-28 -right-16 h-96 w-96 rounded-full bg-royal-blue/20 blur-3xl" />
         </div>
 
-        {/* Joinery frame: a hairline inset that reads as a mounted print rather
-            than a filled panel, so the photographs stay the subject. */}
-        <span className="absolute inset-3 rounded-3xl border border-white/20 sm:inset-5" />
-
+        {/* Figma's dissolve, measured off the comp: the photograph's own navy carries
+            the first half of the ramp, so the eye has left the image by the time the
+            light surface arrives at the very bottom. */}
         <span
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent via-[#F5F8FC]/70 to-[#F5F8FC]"
+          className="absolute inset-x-0 bottom-0 h-24 md:h-28"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(15, 29, 46, 0) 0%, rgba(26, 46, 70, 0.52) 45%, rgba(226, 234, 243, 0.88) 82%, #F4F7FA 100%)',
+          }}
         />
       </div>
 
