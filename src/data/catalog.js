@@ -11,30 +11,30 @@ export const SERVICES = [
   { id: 'doors', title: 'Doors & Other Plywood Jobs' },
 ];
 
-export const WORKFLOW_STEPS = [
+// Word-for-word studio process copy. The numerals belong to the titles, so the
+// section renders no numbering of its own.
+export const PROCESS_STEPS = [
   {
-    step: '01',
-    title: 'Consultation & Site Survey',
-    detail: 'Laser measurements, architectural drawing review, and functional space audit.',
-    icon: 'ruler',
+    title: '1. Job Inspection',
+    detail: 'We will come and see the job space first to understand the work to be done.',
   },
   {
-    step: '02',
-    title: '3D CAD & BOQ Sign-Off',
-    detail: 'Material sample boards, transparent Bill of Quantities, and production timeline.',
-    icon: 'spreadsheet',
+    title: '2. Discussion & Pricing',
+    detail:
+      'After inspection, we will discuss the price based on the design, size of work, and materials to be used.',
   },
   {
-    step: '03',
-    title: 'Precision Workshop Build',
-    detail: 'CNC cutting, edge-banding, and dry-fit assembly under strict quality inspection.',
-    icon: 'wrench',
+    title: '3. Materials',
+    detail:
+      'The client can provide the materials, or we can provide the materials. If we are to provide the materials, the client will pay for them.',
   },
   {
-    step: '04',
-    title: 'White-Glove Site Installation',
-    detail: 'Clean, punctual on-site fitting and final handover by our master craftsmen.',
-    icon: 'truck',
+    title: '4. Agreement & Payment',
+    detail: 'Once the price is agreed, payment terms will be discussed before work begins.',
+  },
+  {
+    title: '5. Execution',
+    detail: 'Work will commence as agreed and delivered to standard.',
   },
 ];
 

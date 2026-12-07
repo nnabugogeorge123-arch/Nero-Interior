@@ -28,7 +28,7 @@ export default function Hero({ onOpenQuote }) {
   return (
     <section
       id="home"
-      className="relative isolate flex min-h-[30rem] scroll-mt-24 items-center overflow-hidden bg-executive-navy py-12 lg:min-h-[41rem] lg:py-24"
+      className="relative isolate flex min-h-[92svh] scroll-mt-24 flex-col justify-between overflow-hidden bg-executive-navy pt-12 pb-24 md:min-h-[95vh] lg:pt-24"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
@@ -83,7 +83,14 @@ export default function Hero({ onOpenQuote }) {
         className="pointer-events-none absolute inset-3 rounded-2xl border border-white/20 sm:inset-5"
       />
 
-      <div className="shell relative z-10 flex min-w-0 max-w-full flex-col items-start gap-gutter-lg">
+      {/* Sits under the copy layer (z-20) so the fade can never wash out the
+          buttons, and matches the ice-alabaster the services section opens on. */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-36 bg-gradient-to-b from-transparent via-[#F4F7FA]/70 to-[#F4F7FA]"
+      />
+
+      <div className="shell relative z-20 flex min-w-0 max-w-full flex-1 flex-col items-start justify-center gap-gutter-lg">
         <h1
           className={`font-headline text-display-lg-mobile text-balance text-crisp-white lg:text-display-lg ${TEXT_SHADOW}`}
         >

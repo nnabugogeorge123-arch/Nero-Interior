@@ -6,6 +6,7 @@ const DEFAULTS = {
   heroSlides: HERO_SLIDES,
   services: SERVICES,
   products: PRODUCTS,
+  showcase: null,
 };
 
 /** Rows may hold a full URL, an app path, or just a bare filename. */
@@ -28,6 +29,18 @@ function mapSlides(rows) {
       alt: row.alt || row.label,
     }));
   return slides.length ? slides : DEFAULTS.heroSlides;
+}
+
+// The console uploads studio photography through hero_slides, so the "What We Do"
+// showcase band takes the first image that genuinely came from Supabase. Bundled
+// hero slides never qualify, otherwise the band could never fall back.
+function mapShowcase(rows) {
+  const live = byOrder(rows).find((row) => keep(row) && toImageUrl(row.image));
+  if (!live) return null;
+  return {
+    image: toImageUrl(live.image),
+    alt: live.alt || live.label || 'Nero Interior joinery work in progress',
+  };
 }
 
 function mapServices(rows) {
@@ -75,6 +88,7 @@ function loadCatalog() {
         heroSlides: mapSlides(byOrder(slides)),
         services: mapServices(byOrder(services)),
         products: mapProducts(byOrder(products)),
+        showcase: mapShowcase(slides),
       }))
       .catch(() => DEFAULTS);
   }

@@ -7,7 +7,6 @@ import QuoteModal from './components/QuoteModal.jsx';
 import ServiceAndProcessSection from './components/ServiceAndProcessSection.tsx';
 import Shop from './components/Shop.jsx';
 import SiteFooter from './components/SiteFooter.jsx';
-import Workflow from './components/Workflow.jsx';
 
 export default function App() {
   const [cart, setCart] = useState([]);
@@ -37,7 +36,6 @@ export default function App() {
       <main>
         <Hero onOpenQuote={openQuote} />
         <ServiceAndProcessSection onOpenQuote={openQuote} />
-        <Workflow />
         <Shop onAddToCart={addToCart} onBuyNow={(product) => openQuote(product.name)} />
         <ContractBanner onOpenQuote={openQuote} />
       </main>
