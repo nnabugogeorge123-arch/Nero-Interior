@@ -34,9 +34,13 @@ export default function Hero({ onOpenQuote }) {
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
     >
-      {/* Only the photograph slips past the hero box; the mask dissolves its last
-          40px so it eases into the section below instead of ending on a cut edge. */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 -bottom-12 z-[1] [mask-image:linear-gradient(to_bottom,black_calc(100%-2.5rem),transparent)] [-webkit-mask-image:linear-gradient(to_bottom,black_calc(100%-2.5rem),transparent)]">
+      {/* One container for the whole backdrop — photograph, navy scrim, glows and
+          joinery frame — so there is no second box whose edge could show. It reaches
+          48px past the hero box, and the last band dissolves into the page's own
+          alabaster rather than into transparency: a mask made the photograph fade
+          while the scrim underneath got darker, which read as a grey step, and cut
+          the frame's bottom hairline in half across it. */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 -bottom-12 z-[1] overflow-hidden">
         {heroSlides.map((slide, index) => (
           <div
             key={slide.id}
@@ -62,16 +66,7 @@ export default function Hero({ onOpenQuote }) {
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 left-0 w-1/2 animate-[neroSheen_6.5s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-ice-alabaster/20 to-transparent"
         />
-      </div>
 
-      {/* The scrim, orbs and frame share the photograph's exact footprint — including
-          the 48px bleed — so nothing in the extended strip is left uncovered. The same
-          mask is applied here, which keeps the frame's hairline legible at ~70% while
-          the bottom of the band still dissolves instead of ending on a hard cut. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -bottom-12 z-[2] overflow-hidden [mask-image:linear-gradient(to_bottom,black_calc(100%-2.5rem),transparent)] [-webkit-mask-image:linear-gradient(to_bottom,black_calc(100%-2.5rem),transparent)]"
-      >
         <div className="absolute inset-0 bg-gradient-to-b from-[#0B192C]/65 via-[#0B192C]/45 to-[#0B192C]/85" />
 
         {/* The ambient glows still belong to the hero box alone: they must not stain
@@ -84,6 +79,11 @@ export default function Hero({ onOpenQuote }) {
         {/* Joinery frame: a hairline inset that reads as a mounted print rather
             than a filled panel, so the photographs stay the subject. */}
         <span className="absolute inset-3 rounded-3xl border border-white/20 sm:inset-5" />
+
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent via-[#F5F8FC]/70 to-[#F5F8FC]"
+        />
       </div>
 
       <div className="shell relative z-10 flex min-w-0 max-w-full flex-col items-start gap-gutter-lg">
