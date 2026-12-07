@@ -34,11 +34,11 @@ export default function Hero({ onOpenQuote }) {
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
     >
-      {/* One container for the whole backdrop — photograph, navy scrim, glows and the
-          closing dissolve — so there is no second box whose edge could show. It reaches
-          48px past the hero box purely as an overlay: nothing inside it can move the
-          headline, which is why the bleed is not made from padding. */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 -bottom-12 z-[1] overflow-hidden">
+      {/* One container for the whole backdrop — photograph, sheen and the closing
+          scrim — so there is no second box whose edge could show. It stops at the
+          hero's own bottom edge: the photograph ends on a dark cut rather than
+          fading into the light section below. */}
+      <div className="pointer-events-none absolute inset-0 z-[1] overflow-hidden">
         {heroSlides.map((slide, index) => (
           <div
             key={slide.id}
@@ -65,26 +65,14 @@ export default function Hero({ onOpenQuote }) {
           className="pointer-events-none absolute inset-y-0 left-0 w-1/2 animate-[neroSheen_6.5s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-ice-alabaster/20 to-transparent"
         />
 
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0B192C]/65 via-[#0B192C]/45 to-[#0B192C]/85" />
+        {/* One uniform scrim across the whole body, deepest at the bottom edge so
+            the photograph closes on navy instead of lifting into the page canvas. */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0B192C]/60 via-[#0B192C]/45 to-[#0B192C]/70" />
 
-        {/* The ambient glows still belong to the hero box alone: they must not stain
-            the light band the photograph bleeds into. */}
-        <div className="absolute inset-x-0 top-0 bottom-12 overflow-hidden">
+        <div className="absolute inset-0 overflow-hidden">
           <span className="absolute -left-24 top-1/4 h-80 w-80 rounded-full bg-royal-blue/25 blur-3xl" />
           <span className="absolute -bottom-28 -right-16 h-96 w-96 rounded-full bg-royal-blue/20 blur-3xl" />
         </div>
-
-        {/* The comp's 382×97 swatch, sampled directly: slate navy, then a light
-            blue-grey at 62%, landing on the exact canvas colour the page carries
-            below the fold — anything else reads as a seam at the hero's edge. */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[97px] md:h-[120px]"
-          style={{
-            background:
-              'linear-gradient(180deg, rgba(44, 62, 82, 0) 0%, rgba(44, 62, 82, 0.88) 28%, rgba(132, 152, 174, 0.95) 62%, #F5F8FC 100%)',
-          }}
-        />
       </div>
 
       <div className="shell relative z-10 flex min-w-0 max-w-full flex-col items-start gap-gutter-lg">
