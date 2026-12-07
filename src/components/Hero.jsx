@@ -74,15 +74,15 @@ export default function Hero({ onOpenQuote }) {
           <span className="absolute -bottom-28 -right-16 h-96 w-96 rounded-full bg-royal-blue/20 blur-3xl" />
         </div>
 
-        {/* Figma's dissolve, measured off the comp: the photograph's own navy carries
-            the first half of the ramp, so the eye has left the image by the time the
-            light surface arrives at the very bottom. */}
+        {/* The comp's 382×97 swatch, sampled directly: slate navy, then a light
+            blue-grey at 62%, landing on the exact canvas colour the page carries
+            below the fold — anything else reads as a seam at the hero's edge. */}
         <span
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-24"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[97px] md:h-[120px]"
           style={{
             background:
-              'linear-gradient(180deg, rgba(15, 29, 46, 0) 0%, rgba(26, 46, 70, 0.52) 45%, rgba(226, 234, 243, 0.88) 82%, #F4F7FA 100%)',
+              'linear-gradient(180deg, rgba(44, 62, 82, 0) 0%, rgba(44, 62, 82, 0.88) 28%, rgba(132, 152, 174, 0.95) 62%, #F5F8FC 100%)',
           }}
         />
       </div>
