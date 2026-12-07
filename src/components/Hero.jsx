@@ -28,7 +28,7 @@ export default function Hero({ onOpenQuote }) {
   return (
     <section
       id="home"
-      className="relative flex min-h-[76svh] w-full scroll-mt-24 items-center overflow-x-clip overflow-y-visible bg-executive-navy py-12 md:min-h-[82vh] lg:py-24"
+      className="relative flex min-h-[64svh] w-full scroll-mt-24 items-center overflow-x-clip overflow-y-visible bg-executive-navy py-12 sm:min-h-[76svh] md:min-h-[82vh] lg:py-24"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
@@ -79,7 +79,7 @@ export default function Hero({ onOpenQuote }) {
             light surface arrives at the very bottom. */}
         <span
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-24 md:h-28"
+          className="absolute inset-x-0 bottom-0 h-24"
           style={{
             background:
               'linear-gradient(180deg, rgba(15, 29, 46, 0) 0%, rgba(26, 46, 70, 0.52) 45%, rgba(226, 234, 243, 0.88) 82%, #F4F7FA 100%)',
