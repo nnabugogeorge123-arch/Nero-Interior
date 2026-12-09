@@ -100,8 +100,8 @@ export default function Hero({ onOpenQuote }) {
             <ArrowRight className="h-4 w-4 text-royal-blue" aria-hidden="true" />
           </button>
 
-          <a href="#shop" className={`btn-ghost-dark ${TEXT_SHADOW}`}>
-            Explore Available Pieces
+          <a href="#workflow" className={`btn-ghost-dark ${TEXT_SHADOW}`}>
+            See How We Work
           </a>
         </div>
       </div>

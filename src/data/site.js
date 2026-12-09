@@ -15,6 +15,5 @@ export const SITE = {
 export const NAV_LINKS = [
   { id: 'services', label: 'Bespoke Services' },
   { id: 'workflow', label: 'Process' },
-  { id: 'shop', label: 'Ready-to-Buy' },
   { id: 'projects', label: 'Commercial Contracts' },
 ];

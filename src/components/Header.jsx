@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Menu, ShoppingBag, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import Brandmark from './Brandmark.jsx';
 import { NAV_LINKS } from '../data/site.js';
 
-export default function Header({ cartCount, onOpenCart, onOpenQuote }) {
+export default function Header({ onOpenQuote }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const handleQuote = () => {
@@ -39,23 +39,6 @@ export default function Header({ cartCount, onOpenCart, onOpenQuote }) {
             className="btn-primary hidden px-5 sm:inline-flex"
           >
             Request a Custom Quote
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onOpenCart(true)}
-            aria-label={`Open shopping bag${cartCount ? `, ${cartCount} items` : ''}`}
-            className="relative inline-flex h-11 w-11 cursor-pointer touch-manipulation select-none items-center justify-center rounded border border-white/70 bg-white/60 text-light-on-surface backdrop-blur-md transition-colors duration-state-change hover:border-light-primary hover:text-accent"
-          >
-            <ShoppingBag className="h-5 w-5" aria-hidden="true" />
-            <span
-              className={`absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-light-primary px-1 font-label text-label-md tabular-nums text-light-on-primary ${
-                cartCount ? 'flex' : 'hidden'
-              }`}
-              aria-hidden="true"
-            >
-              {cartCount}
-            </span>
           </button>
 
           <button
