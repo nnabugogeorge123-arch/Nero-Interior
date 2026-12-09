@@ -5,7 +5,7 @@ import { whatsappLink } from '../lib/format.js';
 
 export default function SiteFooter() {
   return (
-    <footer className="border-t border-dark-outline-variant bg-brand-deep py-14 text-dark-on-surface">
+    <footer className="border-t border-dark-outline-variant bg-brand-deep py-14 text-dark-on-surface lg:py-20">
       <div className="shell flex flex-col items-start justify-between gap-gutter-xl md:flex-row md:items-center">
         <div className="flex flex-col gap-gutter-sm">
           <Brandmark tone="dark" />
