@@ -12,6 +12,9 @@ export const STOCK_TAGS = ['In Stock', 'Made to Order', 'Sold Out'];
 /** Must match the storefront's CATEGORIES ids in src/data/catalog.js, or the piece hides from shop tabs. */
 export const PRODUCT_CATEGORIES = ['sofas', 'consoles', 'tables', 'all'];
 
+/** Must match VISITOR_ROLES in the storefront's src/data/site.js — the welcome dialog writes these strings. */
+export const VISITOR_ROLES = ['Homeowner / Client', 'Contractor / Corporate'];
+
 export function newId(prefix) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 }

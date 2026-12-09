@@ -22,9 +22,18 @@ export type CustomerRequest = {
   full_name: string;
   phone: string;
   email: string | null;
+  state: string;
   project_scale: string;
   service_or_item: string;
   notes: string;
+};
+
+export type VisitorLead = {
+  full_name: string;
+  role: string;
+  phone: string;
+  email: string;
+  state: string;
 };
 
 export type RequestResult = { ok: boolean; message?: string };
@@ -42,6 +51,20 @@ export async function submitCustomerRequest(input: CustomerRequest): Promise<Req
   if (!supabase) return { ok: true };
   try {
     const { error } = await supabase.from('customer_requests').insert(input);
+    if (error) return { ok: false, message: humanise(error.message) };
+    return { ok: true };
+  } catch (caught) {
+    const message = caught instanceof Error ? caught.message : String(caught);
+    return { ok: false, message: humanise(message) };
+  }
+}
+
+export async function submitVisitorLead(input: VisitorLead): Promise<RequestResult> {
+  // Same rule as the project desk: an unconfigured preview has no table to write
+  // to, so it resolves as a success and the visitor still gets remembered locally.
+  if (!supabase) return { ok: true };
+  try {
+    const { error } = await supabase.from('visitor_leads').insert(input);
     if (error) return { ok: false, message: humanise(error.message) };
     return { ok: true };
   } catch (caught) {

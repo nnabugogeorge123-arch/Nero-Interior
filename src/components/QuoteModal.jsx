@@ -1,15 +1,20 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Loader2, X } from 'lucide-react';
 import useDismiss from '../lib/useDismiss.js';
 import { submitCustomerRequest } from '../lib/supabase';
 import { QUOTE_SCOPES } from '../data/catalog.js';
-import { SITE } from '../data/site.js';
-import { whatsappLink } from '../lib/format.js';
+import { NIGERIAN_STATES, SITE } from '../data/site.js';
+import { toNigerianPhone, whatsappLink } from '../lib/format.js';
+import { readVisitorProfile } from '../lib/visitorProfile.js';
 
 export default function QuoteModal({ open, subject, onClose }) {
   const [status, setStatus] = useState('idle');
   const [failure, setFailure] = useState('');
   const firstFieldRef = useRef(null);
+
+  // Read during the render that opens the dialog: `defaultValue` only reaches the
+  // DOM when the input mounts, so a later setState would leave the fields blank.
+  const profile = useMemo(() => (open ? readVisitorProfile() : null), [open]);
 
   useDismiss(open, onClose);
 
@@ -31,10 +36,14 @@ export default function QuoteModal({ open, subject, onClose }) {
     const read = (key) => String(data.get(key) ?? '').trim();
 
     setStatus('sending');
+    const rawPhone = read('phone');
     const result = await submitCustomerRequest({
       full_name: read('full_name'),
-      phone: read('phone'),
+      // Normalise when it looks like a Nigerian line, but never lose a quote over
+      // a formatting rule the studio can read off the page anyway.
+      phone: toNigerianPhone(rawPhone) || rawPhone,
       email: read('email') || null,
+      state: read('state') || null,
       project_scale: read('project_scale'),
       service_or_item: subject,
       notes: read('notes'),
@@ -104,6 +113,7 @@ export default function QuoteModal({ open, subject, onClose }) {
                   type="text"
                   required
                   autoComplete="name"
+                  defaultValue={profile?.full_name ?? ''}
                   placeholder="e.g. Tunde Bakare / Studio Arc"
                   className="field"
                 />
@@ -119,6 +129,7 @@ export default function QuoteModal({ open, subject, onClose }) {
                   type="tel"
                   required
                   autoComplete="tel"
+                  defaultValue={profile?.phone ?? ''}
                   placeholder="e.g. +234 800 000 0000"
                   className="field"
                 />
@@ -133,9 +144,24 @@ export default function QuoteModal({ open, subject, onClose }) {
                   name="email"
                   type="email"
                   autoComplete="email"
+                  defaultValue={profile?.email ?? ''}
                   placeholder="e.g. studio@example.com"
                   className="field"
                 />
+              </div>
+
+              <div className="flex flex-col gap-gutter-xs">
+                <label htmlFor="quote-state" className="font-label text-label-lg text-light-on-surface">
+                  State / Location <span className="text-light-on-surface-variant">(optional)</span>
+                </label>
+                <select id="quote-state" name="state" className="field" defaultValue={profile?.state ?? ''}>
+                  <option value="">Not stated</option>
+                  {NIGERIAN_STATES.map((state) => (
+                    <option key={state} value={state}>
+                      {state}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div className="flex flex-col gap-gutter-xs">

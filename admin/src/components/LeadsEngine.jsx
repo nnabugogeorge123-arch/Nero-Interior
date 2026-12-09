@@ -3,6 +3,7 @@ import {
   CalendarClock,
   Loader2,
   Mail,
+  MapPin,
   MessageCircle,
   Phone,
   RefreshCw,
@@ -57,7 +58,7 @@ export default function LeadsEngine() {
       const state = lead.status || 'New Lead';
       if (filter !== 'All' && state !== filter) return false;
       if (!needle) return true;
-      return [lead.full_name, lead.phone, lead.email, lead.service_or_item, lead.project_scale, lead.notes]
+      return [lead.full_name, lead.phone, lead.email, lead.state, lead.service_or_item, lead.project_scale, lead.notes]
         .some((field) => String(field || '').toLowerCase().includes(needle));
     });
   }, [leads, filter, query]);
@@ -172,6 +173,10 @@ function LeadCard({ lead, busy, onStatusChange }) {
             <span className="inline-flex items-center gap-1">
               <UserRound className="h-3.5 w-3.5" aria-hidden="true" />
               {lead.project_scale || 'Scale not given'}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+              {lead.state || 'State not stated'}
             </span>
             <span className="inline-flex items-center gap-1">
               <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />

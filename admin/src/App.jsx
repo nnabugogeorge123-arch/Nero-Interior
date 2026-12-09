@@ -5,6 +5,7 @@ import CatalogManager from './components/CatalogManager.jsx';
 import HeroManager from './components/HeroManager.jsx';
 import LeadsEngine from './components/LeadsEngine.jsx';
 import Login from './components/Login.jsx';
+import VisitorLeads from './components/VisitorLeads.jsx';
 import { getCurrentSession, onAuthChange, signOut as signOutSession, supabase } from './lib/supabase.js';
 
 export default function App() {
@@ -51,6 +52,7 @@ export default function App() {
       {view === 'hero' ? <HeroManager /> : null}
       {view === 'catalogue' ? <CatalogManager /> : null}
       {view === 'leads' ? <LeadsEngine /> : null}
+      {view === 'visitors' ? <VisitorLeads /> : null}
     </AppShell>
   );
 }

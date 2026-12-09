@@ -1,9 +1,10 @@
-import { Clapperboard, Inbox, LayoutGrid, LogOut } from 'lucide-react';
+import { Clapperboard, Inbox, LayoutGrid, LogOut, Users } from 'lucide-react';
 
 export const VIEWS = [
   { id: 'hero', label: 'Hero Animation', short: 'Hero', Icon: Clapperboard },
   { id: 'catalogue', label: 'Services & Products', short: 'Catalogue', Icon: LayoutGrid },
   { id: 'leads', label: 'Leads & Orders', short: 'Leads', Icon: Inbox },
+  { id: 'visitors', label: 'Visitor & Contractor Leads', short: 'Visitors', Icon: Users },
 ];
 
 export default function AppShell({ view, onViewChange, email, signOut, children }) {

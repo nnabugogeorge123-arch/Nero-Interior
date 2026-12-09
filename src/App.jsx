@@ -5,6 +5,7 @@ import Hero from './components/Hero.jsx';
 import QuoteModal from './components/QuoteModal.jsx';
 import ServiceAndProcessSection from './components/ServiceAndProcessSection.tsx';
 import SiteFooter from './components/SiteFooter.jsx';
+import VisitorLeadModal from './components/VisitorLeadModal.jsx';
 
 export default function App() {
   const [quote, setQuote] = useState({ open: false, subject: '' });
@@ -25,6 +26,7 @@ export default function App() {
       <SiteFooter />
 
       <QuoteModal open={quote.open} subject={quote.subject} onClose={closeQuote} />
+      <VisitorLeadModal paused={quote.open} />
     </div>
   );
 }
