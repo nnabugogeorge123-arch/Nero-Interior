@@ -50,6 +50,7 @@ function mapServices(rows) {
       id: String(row.id ?? row.title),
       title: row.title,
       description: row.description || '',
+      image: toImageUrl(row.image),
     }));
   return services.length ? services : DEFAULTS.services;
 }

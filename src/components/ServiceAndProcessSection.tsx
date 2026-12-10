@@ -74,30 +74,7 @@ export default function ServiceAndProcessSection({ onOpenQuote }: ServiceAndProc
           <ul className="grid min-w-0 grid-cols-1 gap-gutter-md sm:grid-cols-2 lg:grid-cols-4">
             {services.map((service, index) => (
               <li key={service.id} className="flex min-w-0">
-                <button
-                  type="button"
-                  onClick={() => onOpenQuote(service.title)}
-                  className="group flex min-h-[44px] w-full min-w-0 cursor-pointer touch-manipulation select-none flex-col items-start gap-gutter-xs rounded-lg border border-white/70 bg-white/70 p-5 text-left shadow-glass backdrop-blur-xl transition-colors duration-state-change ease-state-change hover:border-royal-blue/50 hover:bg-crisp-white/90 active:scale-[0.99]"
-                >
-                  <span className="font-headline text-title-lg tabular-nums text-royal-blue/40 transition-colors duration-state-change group-hover:text-royal-blue">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <span className="font-title text-title-md text-balance text-brand-deep">
-                    {service.title}
-                  </span>
-                  {service.description ? (
-                    <span className="text-pretty font-body text-body-md text-light-on-surface-variant">
-                      {service.description}
-                    </span>
-                  ) : null}
-                  <span className="mt-auto inline-flex items-center gap-gutter-xs pt-2 font-label text-label-md text-royal-blue">
-                    Request this job
-                    <ArrowRight
-                      className="h-4 w-4 transition-transform duration-state-change group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                  </span>
-                </button>
+                <ServiceCard service={service} index={index} onOpenQuote={onOpenQuote} />
               </li>
             ))}
           </ul>
@@ -138,5 +115,64 @@ export default function ServiceAndProcessSection({ onOpenQuote }: ServiceAndProc
         </div>
       </section>
     </>
+  );
+}
+
+type Service = { id: string; title: string; description?: string; image?: string };
+
+interface ServiceCardProps {
+  service: Service;
+  index: number;
+  onOpenQuote: (subject: string) => void;
+}
+
+/**
+ * A card the PM has photographed leads with the shot; one he has not stays the text
+ * tile it has always been. A photo that fails to load is dropped rather than shown
+ * broken, so an old Storage link can never leave a grey hole in the grid.
+ */
+function ServiceCard({ service, index, onOpenQuote }: ServiceCardProps) {
+  const [photoUsable, setPhotoUsable] = useState(true);
+  const photo = service.image && photoUsable ? service.image : '';
+
+  return (
+    <button
+      type="button"
+      onClick={() => onOpenQuote(service.title)}
+      className="group flex min-h-[44px] w-full min-w-0 cursor-pointer touch-manipulation select-none flex-col items-start overflow-hidden rounded-lg border border-white/70 bg-white/70 text-left shadow-glass backdrop-blur-xl transition-colors duration-state-change ease-state-change hover:border-royal-blue/50 hover:bg-crisp-white/90 active:scale-[0.99]"
+    >
+      {photo ? (
+        <span className="relative block aspect-[4/3] w-full shrink-0 overflow-hidden bg-light-surface-container">
+          <img
+            src={photo}
+            alt={`${service.title} — Nero Interior workmanship`}
+            loading="lazy"
+            decoding="async"
+            onError={() => setPhotoUsable(false)}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        </span>
+      ) : null}
+      <span className="flex min-w-0 flex-1 flex-col items-start gap-gutter-xs p-5">
+        <span className="font-headline text-title-lg tabular-nums text-royal-blue/40 transition-colors duration-state-change group-hover:text-royal-blue">
+          {String(index + 1).padStart(2, '0')}
+        </span>
+        <span className="font-title text-title-md text-balance text-brand-deep">
+          {service.title}
+        </span>
+        {service.description ? (
+          <span className="text-pretty font-body text-body-md text-light-on-surface-variant">
+            {service.description}
+          </span>
+        ) : null}
+        <span className="mt-auto inline-flex items-center gap-gutter-xs pt-2 font-label text-label-md text-royal-blue">
+          Request this job
+          <ArrowRight
+            className="h-4 w-4 transition-transform duration-state-change group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
+        </span>
+      </span>
+    </button>
   );
 }

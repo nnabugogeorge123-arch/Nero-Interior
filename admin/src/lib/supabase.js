@@ -143,7 +143,9 @@ function safeName(name) {
 export async function uploadImage(file, folder = 'misc') {
   if (!supabase) return { ok: false, message: 'Supabase is not configured for this build.' };
   if (!file) return { ok: false, message: 'Choose a file first.' };
-  if (file.size > 6 * 1024 * 1024) return { ok: false, message: 'Keep uploads under 6 MB.' };
+  // Phone cameras produce 5–10 MB JPEGs, so a tighter cap would reject the
+  // studio's own best shots. Supabase allows far more than this.
+  if (file.size > 12 * 1024 * 1024) return { ok: false, message: 'That photo is over 12 MB. Share it at a smaller size.' };
   const path = `${folder}/${Date.now()}-${safeName(file.name)}`;
   try {
     const { error } = await supabase.storage.from(STORAGE_BUCKET).upload(path, file, {

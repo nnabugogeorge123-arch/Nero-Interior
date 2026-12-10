@@ -23,7 +23,7 @@ const TABS = [
     idPrefix: 'svc',
     Icon: ClipboardList,
     blurb:
-      'The “What We Do” job cards on the storefront. The title is what the customer taps and what arrives in the lead, so keep it the exact job name.',
+      'The “What We Do” job cards on the storefront. The title is what the customer taps and what arrives in the lead, so keep it the exact job name. A photo makes a card far more convincing — leave it empty and the card stays a clean text tile.',
     fields: [
       {
         name: 'title',
@@ -32,8 +32,15 @@ const TABS = [
         hint: 'Shown on the card and pre-filled in the quote request.',
       },
       { name: 'description', label: 'Short note (optional)', type: 'textarea', rows: 2 },
+      {
+        name: 'image',
+        label: 'Photo',
+        type: 'image',
+        folder: 'services',
+        hint: 'Shot on the job is best. The storefront crops to 4:3, so keep the piece centred.',
+      },
     ],
-    blank: () => ({ title: '', description: '' }),
+    blank: () => ({ title: '', description: '', image: '' }),
     validate: (row) => (row.title.trim() ? '' : 'A service card needs a job name.'),
   },
   {
