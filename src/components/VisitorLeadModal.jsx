@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Loader2, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Loader2, X } from 'lucide-react';
 import useDismiss from '../lib/useDismiss.js';
 import { submitVisitorLead } from '../lib/supabase';
 import { NIGERIAN_STATES, VISITOR_ROLES } from '../data/site.js';
@@ -7,6 +7,29 @@ import { toNigerianPhone } from '../lib/format.js';
 import { readVisitorProfile, saveVisitorProfile } from '../lib/visitorProfile.js';
 
 const TRIGGER_DELAY_MS = 6000;
+
+function donePanel({ deskReached, remembered }) {
+  if (!deskReached) {
+    return remembered
+      ? {
+        title: 'Saved on this device',
+        body: 'We could not reach the studio desk, so we kept your answers here instead. Your next quote request arrives already filled in.',
+        alarm: false,
+      }
+      : {
+        title: 'Not sent',
+        body: 'We could not reach the studio desk, and this device was not asked to remember you, so nothing was kept. Send it again when you are ready.',
+        alarm: true,
+      };
+  }
+  return {
+    title: 'Welcome to the studio',
+    body: remembered
+      ? 'Your details are saved on this device, so your next quote starts already filled in.'
+      : 'Thank you — the studio has your details.',
+    alarm: false,
+  };
+}
 
 /**
  * The whole identity system for shoppers: no accounts and no passwords, just the
@@ -16,7 +39,7 @@ const TRIGGER_DELAY_MS = 6000;
 export default function VisitorLeadModal({ paused = false }) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState('idle');
-  const [failure, setFailure] = useState('');
+  const [doneView, setDoneView] = useState(null);
   const [phoneProblem, setPhoneProblem] = useState('');
   const [role, setRole] = useState(VISITOR_ROLES[0]);
   const [remember, setRemember] = useState(true);
@@ -54,7 +77,7 @@ export default function VisitorLeadModal({ paused = false }) {
   useEffect(() => {
     if (!open) return undefined;
     setStatus('idle');
-    setFailure('');
+    setDoneView(null);
     setPhoneProblem('');
     const focusTimer = window.setTimeout(() => firstFieldRef.current?.focus(), 50);
     return () => window.clearTimeout(focusTimer);
@@ -86,15 +109,14 @@ export default function VisitorLeadModal({ paused = false }) {
 
     setStatus('sending');
     const result = await submitVisitorLead(lead);
-    if (!result.ok) {
-      setFailure(result.message || 'The studio desk could not be reached.');
-      setStatus('error');
-      return;
-    }
-
-    if (remember) saveVisitorProfile(lead);
+    // A visitor is never the one who pays for a database hiccup: the device keeps the
+    // answers so the quote form prefills, and the dialog still closes on its own terms.
+    const remembered = remember ? saveVisitorProfile(lead) : false;
+    const deskReached = result.ok;
+    if (!deskReached) console.warn('[nero] visitor lead not filed:', result.message);
+    setDoneView(donePanel({ deskReached, remembered }));
     setStatus('done');
-    window.setTimeout(close, 1600);
+    window.setTimeout(close, deskReached ? 1600 : 6000);
   };
 
   return (
@@ -117,14 +139,16 @@ export default function VisitorLeadModal({ paused = false }) {
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
 
-        {status === 'done' ? (
+        {status === 'done' && doneView ? (
           <div className="flex flex-col items-center gap-4 py-8 text-center">
-            <CheckCircle2 className="mx-auto h-12 w-12 text-royal-blue" aria-hidden="true" />
-            <h3 className="font-headline text-headline-md text-brand-deep">Welcome to the studio</h3>
+            {doneView.alarm ? (
+              <AlertCircle className="mx-auto h-12 w-12 text-amber-500" aria-hidden="true" />
+            ) : (
+              <CheckCircle2 className="mx-auto h-12 w-12 text-royal-blue" aria-hidden="true" />
+            )}
+            <h3 className="font-headline text-headline-md text-brand-deep">{doneView.title}</h3>
             <p className="font-body text-body-md text-light-on-surface-variant">
-              {remember
-                ? 'Your details are saved on this device, so your next quote starts already filled in.'
-                : 'Thank you — the studio has your details.'}
+              {doneView.body}
             </p>
           </div>
         ) : (
@@ -246,12 +270,6 @@ export default function VisitorLeadModal({ paused = false }) {
                   Remember me on this device for faster quotes &amp; updates
                 </span>
               </label>
-
-              {status === 'error' ? (
-                <p role="alert" className="font-label text-label-md text-light-error">
-                  {failure} Your details are still saved on this device.
-                </p>
-              ) : null}
 
               <button
                 type="submit"
