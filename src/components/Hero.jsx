@@ -28,7 +28,7 @@ export default function Hero({ onOpenQuote }) {
   return (
     <section
       id="home"
-      className="relative flex min-h-[72svh] w-full scroll-mt-24 items-center overflow-x-clip overflow-y-visible bg-executive-navy py-12 sm:min-h-[84svh] md:min-h-[88vh] lg:py-24"
+      className="relative flex min-h-[calc(72svh+8rem)] w-full scroll-mt-24 items-center overflow-x-clip overflow-y-visible bg-executive-navy py-12 sm:min-h-[calc(84svh+8rem)] md:min-h-[calc(88vh+8rem)] lg:py-24"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
