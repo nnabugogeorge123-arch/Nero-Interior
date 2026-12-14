@@ -1,16 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Loader2, X } from 'lucide-react';
+import { AlertTriangle, BadgeCheck, CheckCircle2, Loader2, Mail, MessageCircle, Phone, X } from 'lucide-react';
 import useDismiss from '../lib/useDismiss.js';
 import { submitCustomerRequest } from '../lib/supabase';
 import { QUOTE_SCOPES } from '../data/catalog.js';
 import { NIGERIAN_STATES, SITE } from '../data/site.js';
-import { toNigerianPhone, whatsappLink } from '../lib/format.js';
-import { readVisitorProfile } from '../lib/visitorProfile.js';
+import { studioDeskMessage, studioMailto, toNigerianPhone, whatsappLink } from '../lib/format.js';
+import { readVisitorProfile, saveVisitorProfile } from '../lib/visitorProfile.js';
 
-export default function QuoteModal({ open, subject, onClose }) {
+export default function QuoteModal({ open, subject, onClose, onEditIdentity }) {
   const [status, setStatus] = useState('idle');
   const [failure, setFailure] = useState('');
+  const [brief, setBrief] = useState(null);
+  const [deskHref, setDeskHref] = useState('');
   const firstFieldRef = useRef(null);
+  const formRef = useRef(null);
 
   // Read during the render that opens the dialog: `defaultValue` only reaches the
   // DOM when the input mounts, so a later setState would leave the fields blank.
@@ -22,6 +25,8 @@ export default function QuoteModal({ open, subject, onClose }) {
     if (!open) return undefined;
     setStatus('idle');
     setFailure('');
+    setBrief(null);
+    setDeskHref('');
     const focusTimer = window.setTimeout(() => firstFieldRef.current?.focus(), 50);
     return () => window.clearTimeout(focusTimer);
   }, [open, subject]);
@@ -30,31 +35,101 @@ export default function QuoteModal({ open, subject, onClose }) {
 
   const sending = status === 'sending';
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
+  // One read of the form feeds everything: the WhatsApp body, the row filed in
+  // Supabase and the copy remembered on this device.
+  const readDetails = () => {
+    const form = formRef.current;
+    if (!form) return null;
+    const data = new FormData(form);
     const read = (key) => String(data.get(key) ?? '').trim();
+    const phone = toNigerianPhone(read('phone')) || read('phone');
+    return {
+      fullName: read('full_name'),
+      type: profile?.role ?? '',
+      // The welcome profile keeps WhatsApp and phone apart, so the saved WhatsApp line
+      // rides along with whichever number was typed here.
+      whatsapp: profile?.whatsapp || phone,
+      phone,
+      email: read('email'),
+      state: read('state'),
+      scale: read('project_scale'),
+      notes: read('notes'),
+    };
+  };
+
+  // The desk link is a real anchor, so it has to keep up with the typing.
+  const syncDesk = () => {
+    const details = readDetails();
+    if (details) setDeskHref(whatsappLink(studioDeskMessage({ ...details, subject })));
+  };
+
+  // A brief is only ever built once there is something to send: the failed submit
+  // keeps what the visitor typed, and a returning visitor's desk message is assembled
+  // from the profile saved on this device.
+  const deskBrief = brief ?? {
+    fullName: profile?.full_name ?? '',
+    type: profile?.role ?? '',
+    whatsapp: profile?.whatsapp ?? '',
+    phone: profile?.phone ?? '',
+    email: profile?.email ?? '',
+    state: profile?.state ?? '',
+  };
+  const deskMessage = studioDeskMessage({ ...deskBrief, subject });
+  const primaryDeskHref = deskHref || whatsappLink(deskMessage);
+
+  const recordRequest = async () => {
+    const details = readDetails();
+    if (!details) return;
 
     setStatus('sending');
-    const rawPhone = read('phone');
     const result = await submitCustomerRequest({
-      full_name: read('full_name'),
-      // Normalise when it looks like a Nigerian line, but never lose a quote over
-      // a formatting rule the studio can read off the page anyway.
-      phone: toNigerianPhone(rawPhone) || rawPhone,
-      email: read('email') || null,
-      state: read('state') || null,
-      project_scale: read('project_scale'),
+      full_name: details.fullName,
+      whatsapp: details.whatsapp,
+      phone: details.phone,
+      email: details.email || null,
+      state: details.state || null,
+      project_scale: details.scale,
       service_or_item: subject,
-      notes: read('notes'),
+      notes: details.notes,
     });
 
+    // A visitor who already consented to being remembered gets the fresher details
+    // written back; nobody is stored on this device without that first "remember me".
+    if (profile) {
+      saveVisitorProfile({
+        ...profile,
+        full_name: details.fullName || profile.full_name,
+        whatsapp: details.whatsapp,
+        phone: details.phone,
+        email: details.email || profile.email,
+        state: details.state || profile.state,
+      });
+    }
+
+    // Keep the sent brief so the confirmation's desk links carry what the visitor
+    // typed, not a stale profile.
+    setBrief(details);
     if (result.ok) {
       setStatus('done');
       return;
     }
     setFailure(result.message || 'The studio desk could not be reached.');
     setStatus('error');
+  };
+
+  // WhatsApp is the studio's primary channel, so the desk button leaves the page and
+  // files the record in the same click. Validation still gates it.
+  const handleDeskClick = (event) => {
+    if (formRef.current && !formRef.current.reportValidity()) {
+      event.preventDefault();
+      return;
+    }
+    recordRequest();
+  };
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    recordRequest();
   };
 
   return (
@@ -88,7 +163,33 @@ export default function QuoteModal({ open, subject, onClose }) {
               <strong className="text-light-on-surface">{subject}</strong> and reach out within 24
               hours.
             </p>
-            <button type="button" onClick={onClose} className="btn-primary mt-2">
+            <a
+              href={primaryDeskHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary mt-2 no-underline"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              Continue on WhatsApp
+            </a>
+            <p className="flex flex-wrap items-center justify-center gap-x-gutter-md gap-y-1 font-label text-label-md text-light-on-surface-variant">
+              Or reach the desk another way:
+              <a
+                href={studioMailto({ subject: `Nero Interior — ${subject}`, body: deskMessage })}
+                className="inline-flex min-h-[36px] cursor-pointer touch-manipulation select-none items-center gap-1 text-royal-blue underline underline-offset-2"
+              >
+                <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                {SITE.email}
+              </a>
+              <a
+                href={`tel:${SITE.phone}`}
+                className="inline-flex min-h-[36px] cursor-pointer touch-manipulation select-none items-center gap-1 text-royal-blue underline underline-offset-2"
+              >
+                <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                {SITE.phoneDisplay}
+              </a>
+            </p>
+            <button type="button" onClick={onClose} className="btn-secondary mt-2">
               Back to Site
             </button>
           </div>
@@ -99,9 +200,29 @@ export default function QuoteModal({ open, subject, onClose }) {
               <h3 id="quote-modal-title" className="font-headline text-headline-md text-brand-deep">
                 {subject}
               </h3>
+              {profile ? (
+                <p className="flex flex-wrap items-center gap-1 font-label text-label-md text-light-on-surface-variant">
+                  <BadgeCheck className="h-4 w-4 shrink-0 text-royal-blue" aria-hidden="true" />
+                  <span className="min-w-0 truncate">Booking as {profile.full_name}</span>
+                  <button
+                    type="button"
+                    onClick={onEditIdentity}
+                    className="inline-flex min-h-[36px] cursor-pointer touch-manipulation select-none items-center rounded px-1 font-label text-label-md text-royal-blue underline underline-offset-2 transition-colors duration-state-change hover:text-brand-deep"
+                  >
+                    Edit
+                    <span className="sr-only"> your saved WhatsApp, phone and email</span>
+                  </button>
+                </p>
+              ) : null}
             </div>
 
-            <form onSubmit={handleSubmit} className="flex min-w-0 flex-col gap-gutter-md">
+            <form
+              ref={formRef}
+              onSubmit={handleSubmit}
+              onInput={syncDesk}
+              onChange={syncDesk}
+              className="flex min-w-0 flex-col gap-gutter-md"
+            >
               <div className="flex flex-col gap-gutter-xs">
                 <label htmlFor="quote-name" className="font-label text-label-lg text-light-on-surface">
                   Full Name or Firm
@@ -121,7 +242,7 @@ export default function QuoteModal({ open, subject, onClose }) {
 
               <div className="flex flex-col gap-gutter-xs">
                 <label htmlFor="quote-contact" className="font-label text-label-lg text-light-on-surface">
-                  Phone / WhatsApp Number
+                  WhatsApp Number
                 </label>
                 <input
                   id="quote-contact"
@@ -129,8 +250,8 @@ export default function QuoteModal({ open, subject, onClose }) {
                   type="tel"
                   required
                   autoComplete="tel"
-                  defaultValue={profile?.phone ?? ''}
-                  placeholder="e.g. +234 800 000 0000"
+                  defaultValue={profile?.whatsapp || profile?.phone || ''}
+                  placeholder="e.g. 0803 123 4567"
                   className="field"
                 />
               </div>
@@ -194,39 +315,77 @@ export default function QuoteModal({ open, subject, onClose }) {
               {status === 'error' ? (
                 <div
                   role="alert"
-                  className="flex flex-wrap items-center gap-gutter-sm rounded border border-light-error/30 bg-light-error/5 px-4 py-3 font-label text-label-md text-light-on-surface"
+                  className="flex flex-col gap-gutter-sm rounded border border-light-error/30 bg-light-error/5 px-4 py-3 font-label text-label-md text-light-on-surface"
                 >
-                  <AlertTriangle className="h-4 w-4 shrink-0 text-light-error" aria-hidden="true" />
-                  <span className="min-w-0 flex-1">{failure}</span>
-                  <a
-                    href={whatsappLink(`Nero Interior request: ${subject}`)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-royal-blue underline underline-offset-2"
-                  >
-                    Send on WhatsApp instead
-                  </a>
+                  <span className="flex items-start gap-2">
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-light-error" aria-hidden="true" />
+                    <span className="min-w-0 flex-1">{failure}</span>
+                  </span>
+                  <span className="flex flex-wrap items-center gap-x-gutter-md gap-y-1 pl-6">
+                    <a
+                      href={whatsappLink(deskMessage)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[36px] cursor-pointer touch-manipulation select-none items-center gap-1 font-semibold text-royal-blue underline underline-offset-2"
+                    >
+                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                      Send on WhatsApp instead
+                    </a>
+                    <a
+                      href={studioMailto({ subject: `Nero Interior — ${subject}`, body: deskMessage })}
+                      className="inline-flex min-h-[36px] cursor-pointer touch-manipulation select-none items-center gap-1 font-semibold text-royal-blue underline underline-offset-2"
+                    >
+                      <Mail className="h-4 w-4" aria-hidden="true" />
+                      Email the desk
+                    </a>
+                    <a
+                      href={`tel:${SITE.phone}`}
+                      className="inline-flex min-h-[36px] cursor-pointer touch-manipulation select-none items-center gap-1 font-semibold text-royal-blue underline underline-offset-2"
+                    >
+                      <Phone className="h-4 w-4" aria-hidden="true" />
+                      Call {SITE.phoneDisplay}
+                    </a>
+                  </span>
                 </div>
               ) : null}
 
-              <button
-                type="submit"
-                disabled={sending}
-                className="inline-flex min-h-[44px] w-full cursor-pointer touch-manipulation select-none items-center justify-center gap-gutter-sm rounded bg-light-primary px-6 py-3 font-label text-label-lg text-light-on-primary transition-colors duration-state-change ease-state-change hover:bg-brand-deep-2 active:scale-[0.99] disabled:cursor-wait disabled:opacity-70"
-              >
-                {sending ? (
-                  <>
+              <div className="flex flex-col gap-gutter-sm">
+                <a
+                  href={primaryDeskHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={handleDeskClick}
+                  className={`inline-flex min-h-[44px] w-full cursor-pointer touch-manipulation select-none items-center justify-center gap-gutter-sm rounded bg-light-primary px-6 py-3 font-label text-label-lg text-light-on-primary no-underline transition-colors duration-state-change ease-state-change hover:bg-brand-deep-2 active:scale-[0.99] ${sending ? 'pointer-events-none opacity-70' : ''}`}
+                >
+                  {sending ? (
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                    Sending your brief
-                  </>
-                ) : (
-                  'Send Project Request'
-                )}
-              </button>
+                  ) : (
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  {sending ? 'Saving your brief' : 'Send on WhatsApp'}
+                </a>
 
-              <p className="font-label text-label-sm text-light-on-surface-variant">
-                {SITE.quoteTurnaround}
-              </p>
+                <p className="flex flex-wrap items-center justify-between gap-x-gutter-sm gap-y-1 font-label text-label-md">
+                  <button
+                    type="submit"
+                    disabled={sending}
+                    className="inline-flex min-h-[36px] cursor-pointer touch-manipulation select-none items-center rounded px-1 text-left text-royal-blue underline underline-offset-2 transition-colors duration-state-change hover:text-brand-deep disabled:cursor-wait disabled:opacity-70"
+                  >
+                    or send it to the studio desk
+                  </button>
+                  <a
+                    href={studioMailto({ subject: `Nero Interior — ${subject}`, body: deskMessage })}
+                    className="inline-flex min-h-[36px] cursor-pointer touch-manipulation select-none items-center gap-1 text-royal-blue underline underline-offset-2 transition-colors duration-state-change hover:text-brand-deep"
+                  >
+                    <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                    email {SITE.email}
+                  </a>
+                </p>
+
+                <p className="font-label text-label-sm text-light-on-surface-variant">
+                  {SITE.quoteTurnaround}. WhatsApp is the desk&apos;s fastest channel.
+                </p>
+              </div>
             </form>
           </>
         )}

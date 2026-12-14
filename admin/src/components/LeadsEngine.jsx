@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   CalendarClock,
+  Forward,
   Loader2,
   Mail,
   MapPin,
@@ -11,10 +12,26 @@ import {
   UserRound,
 } from 'lucide-react';
 import { listRows, patchRow } from '../lib/supabase.js';
-import { LEAD_STATUSES, LEAD_STATUS_VALUES, formatLeadDate, statusTone, toWhatsAppDigits } from '../lib/constants.js';
+import { LEAD_STATUSES, LEAD_STATUS_VALUES, STUDIO_DESK, formatLeadDate, statusTone, toWhatsAppDigits } from '../lib/constants.js';
 import StatusLine from './StatusLine.jsx';
 
 const TABLE = 'customer_requests';
+
+/** Everything the desk needs to quote, ready to paste into an email to the studio. */
+function deskSummary(lead, state) {
+  return [
+    `Name: ${lead.full_name || '—'}`,
+    `WhatsApp: ${lead.whatsapp || lead.phone || '—'}`,
+    `Phone: ${lead.phone || '—'}`,
+    `Email: ${lead.email || '—'}`,
+    `State: ${lead.state || 'Not stated'}`,
+    `Scale: ${lead.project_scale || '—'}`,
+    `Request: ${lead.service_or_item || '—'}`,
+    `Status: ${state}`,
+    `Filed: ${formatLeadDate(lead.created_at)}`,
+    `Brief: ${lead.notes || '—'}`,
+  ].join('\n');
+}
 
 function followUpText(lead) {
   const firstName = String(lead.full_name || '').trim().split(/\s+/)[0] || 'there';
@@ -58,7 +75,7 @@ export default function LeadsEngine() {
       const state = lead.status || 'New Lead';
       if (filter !== 'All' && state !== filter) return false;
       if (!needle) return true;
-      return [lead.full_name, lead.phone, lead.email, lead.state, lead.service_or_item, lead.project_scale, lead.notes]
+      return [lead.full_name, lead.whatsapp, lead.phone, lead.email, lead.state, lead.service_or_item, lead.project_scale, lead.notes]
         .some((field) => String(field || '').toLowerCase().includes(needle));
     });
   }, [leads, filter, query]);
@@ -87,10 +104,29 @@ export default function LeadsEngine() {
             pipeline and open WhatsApp with a follow-up message already written.
           </p>
         </div>
-        <button type="button" className="btn-secondary" onClick={refresh} disabled={loading}>
-          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
-          Refresh
-        </button>
+        <div className="flex flex-col items-end gap-gutter-sm">
+          <button type="button" className="btn-secondary" onClick={refresh} disabled={loading}>
+            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+            Refresh
+          </button>
+          <p className="flex flex-wrap items-center justify-end gap-x-2 text-label-md text-light-on-surface-variant">
+            Studio desk
+            <a
+              className="cursor-pointer text-royal-blue underline underline-offset-2"
+              href={`https://wa.me/${STUDIO_DESK.whatsapp}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {STUDIO_DESK.phoneDisplay}
+            </a>
+            <a
+              className="cursor-pointer text-royal-blue underline underline-offset-2"
+              href={`mailto:${STUDIO_DESK.email}`}
+            >
+              {STUDIO_DESK.email}
+            </a>
+          </p>
+        </div>
       </header>
 
       <StatusLine status={status} />
@@ -154,9 +190,16 @@ export default function LeadsEngine() {
 function LeadCard({ lead, busy, onStatusChange }) {
   const state = lead.status || 'New Lead';
   const tone = statusTone(state);
-  const phone = toWhatsAppDigits(lead.phone);
+  // Follow-ups go out on the WhatsApp line; the Call button keeps the number the lead
+  // gave as a plain phone. Requests filed before the split only have one, so each side
+  // falls back to the other.
+  const whatsapp = toWhatsAppDigits(lead.whatsapp || lead.phone);
+  const callNumber = toWhatsAppDigits(lead.phone || lead.whatsapp);
   const message = encodeURIComponent(followUpText(lead));
   const mail = lead.email ? `mailto:${lead.email}?subject=${encodeURIComponent('Nero Interior — your request')}&body=${message}` : '';
+  const deskMail = `mailto:${STUDIO_DESK.email}?subject=${encodeURIComponent(
+    `Nero Interior — ${lead.full_name || 'New lead'} · ${state}`,
+  )}&body=${encodeURIComponent(deskSummary(lead, state))}`;
 
   return (
     <li className="pane p-4 sm:p-5">
@@ -216,10 +259,10 @@ function LeadCard({ lead, busy, onStatusChange }) {
       ) : null}
 
       <div className="mt-4 flex flex-wrap items-center gap-gutter-sm">
-        {phone ? (
+        {whatsapp ? (
           <a
             className="btn-primary no-underline"
-            href={`https://wa.me/${phone}?text=${message}`}
+            href={`https://wa.me/${whatsapp}?text=${message}`}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -230,7 +273,7 @@ function LeadCard({ lead, busy, onStatusChange }) {
           <span className="text-label-md text-light-error">No usable phone number on this lead.</span>
         )}
         {lead.phone ? (
-          <a className="btn-secondary no-underline" href={`tel:${phone || lead.phone}`}>
+          <a className="btn-secondary no-underline" href={`tel:${callNumber || lead.phone}`}>
             <Phone className="h-4 w-4" aria-hidden="true" />
             {lead.phone}
           </a>
@@ -241,6 +284,10 @@ function LeadCard({ lead, busy, onStatusChange }) {
             Email
           </a>
         ) : null}
+        <a className="btn-secondary no-underline" href={deskMail}>
+          <Forward className="h-4 w-4" aria-hidden="true" />
+          Forward to desk
+        </a>
       </div>
     </li>
   );

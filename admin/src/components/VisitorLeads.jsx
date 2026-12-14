@@ -12,7 +12,7 @@ import {
   Users,
 } from 'lucide-react';
 import { listRows } from '../lib/supabase.js';
-import { VISITOR_ROLES, formatLeadDate, toWhatsAppDigits } from '../lib/constants.js';
+import { STUDIO_DESK, VISITOR_ROLES, formatLeadDate, toWhatsAppDigits } from '../lib/constants.js';
 import StatusLine from './StatusLine.jsx';
 
 const TABLE = 'visitor_leads';
@@ -67,7 +67,7 @@ export default function VisitorLeads() {
       if (role !== 'All' && lead.role !== role) return false;
       if (state !== 'All' && lead.state !== state) return false;
       if (!needle) return true;
-      return [lead.full_name, lead.phone, lead.email, lead.state]
+      return [lead.full_name, lead.whatsapp, lead.phone, lead.email, lead.state]
         .some((field) => String(field || '').toLowerCase().includes(needle));
     });
   }, [leads, role, state, query]);
@@ -95,24 +95,43 @@ export default function VisitorLeads() {
             the visitor&apos;s own device, so this table is the only place the studio holds them.
           </p>
         </div>
-        <div className="flex flex-wrap gap-gutter-sm">
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => copy(visible.map((lead) => lead.email).filter(Boolean).join('; '), 'all')}
-            disabled={visible.length === 0}
-          >
-            {copied === 'all' ? (
-              <Check className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-            ) : (
-              <Copy className="h-4 w-4" aria-hidden="true" />
-            )}
-            Copy visible emails
-          </button>
-          <button type="button" className="btn-secondary" onClick={refresh} disabled={loading}>
-            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
-            Refresh
-          </button>
+        <div className="flex flex-col items-end gap-gutter-sm">
+          <div className="flex flex-wrap gap-gutter-sm">
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => copy(visible.map((lead) => lead.email).filter(Boolean).join('; '), 'all')}
+              disabled={visible.length === 0}
+            >
+              {copied === 'all' ? (
+                <Check className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+              ) : (
+                <Copy className="h-4 w-4" aria-hidden="true" />
+              )}
+              Copy visible emails
+            </button>
+            <button type="button" className="btn-secondary" onClick={refresh} disabled={loading}>
+              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+              Refresh
+            </button>
+          </div>
+          <p className="flex flex-wrap items-center justify-end gap-x-2 text-label-md text-light-on-surface-variant">
+            Studio desk
+            <a
+              className="cursor-pointer text-royal-blue underline underline-offset-2"
+              href={`https://wa.me/${STUDIO_DESK.whatsapp}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {STUDIO_DESK.phoneDisplay}
+            </a>
+            <a
+              className="cursor-pointer text-royal-blue underline underline-offset-2"
+              href={`mailto:${STUDIO_DESK.email}`}
+            >
+              {STUDIO_DESK.email}
+            </a>
+          </p>
         </div>
       </header>
 
@@ -189,7 +208,12 @@ export default function VisitorLeads() {
 }
 
 function VisitorCard({ lead, copied, onCopy }) {
-  const phone = toWhatsAppDigits(lead.phone);
+  // Leads saved before the split carry one number, so either line stands in for the
+  // other rather than showing the studio a dead button.
+  const whatsappLine = lead.whatsapp || lead.phone;
+  const phoneLine = lead.phone || lead.whatsapp;
+  const whatsapp = toWhatsAppDigits(whatsappLine);
+  const callNumber = toWhatsAppDigits(phoneLine);
   const message = encodeURIComponent(welcomeText(lead));
   const isContractor = lead.role === VISITOR_ROLES[1];
 
@@ -221,7 +245,14 @@ function VisitorCard({ lead, copied, onCopy }) {
         </div>
 
         <div className="flex flex-col items-end gap-1">
-          <span className="font-body text-body-md text-light-on-surface">{lead.phone}</span>
+          {whatsappLine ? (
+            <span className="font-body text-body-md text-light-on-surface">{whatsappLine}</span>
+          ) : null}
+          {phoneLine && phoneLine !== whatsappLine ? (
+            <span className="font-label text-label-sm text-light-on-surface-variant">
+              Call {phoneLine}
+            </span>
+          ) : null}
           {lead.email ? (
             <button
               type="button"
@@ -243,10 +274,10 @@ function VisitorCard({ lead, copied, onCopy }) {
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-gutter-sm">
-        {phone ? (
+        {whatsapp ? (
           <a
             className="btn-primary no-underline"
-            href={`https://wa.me/${phone}?text=${message}`}
+            href={`https://wa.me/${whatsapp}?text=${message}`}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -256,8 +287,8 @@ function VisitorCard({ lead, copied, onCopy }) {
         ) : (
           <span className="text-label-md text-light-error">No usable phone number on this lead.</span>
         )}
-        {lead.phone ? (
-          <a className="btn-secondary no-underline" href={`tel:${phone || lead.phone}`}>
+        {phoneLine ? (
+          <a className="btn-secondary no-underline" href={`tel:${callNumber || phoneLine}`}>
             Call
           </a>
         ) : null}

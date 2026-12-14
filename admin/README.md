@@ -19,6 +19,8 @@ Three sections (Site Media shares the Services & Products tab):
 Nero-Interior/
 ├─ index.html, src/, public/        ← storefront
 ├─ supabase/schema.sql              ← tables + anonymous storefront policies
+├─ supabase/visitor_leads.sql       ← welcome-dialog leads table + its policies
+├─ supabase/contact_split.sql       ← keeps WhatsApp and phone as separate columns
 ├─ supabase/seed_service_items.sql  ← the eight "What We Do" job cards
 └─ admin/                           ← this console (own package.json, own build)
    ├─ src/
@@ -32,9 +34,9 @@ code or copy.
 
 ## Prerequisites
 
-The storefront's schema must already be applied. If it is not, run `supabase/schema.sql` first, then
-`supabase/seed_service_items.sql` and `admin/supabase/admin_setup.sql`. All three run against the
-**same** Supabase project.
+The storefront's schema must already be applied. If it is not, run `supabase/schema.sql`, then
+`supabase/visitor_leads.sql` and `supabase/contact_split.sql`, then `supabase/seed_service_items.sql`
+and `admin/supabase/admin_setup.sql`. All of them run against the **same** Supabase project.
 
 Skipping `seed_service_items.sql` matters: any rows already in `services` outrank the eight names
 compiled into the storefront bundle, so the old four-card list would keep showing in production.

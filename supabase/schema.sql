@@ -48,7 +48,10 @@ create table if not exists public.customer_requests (
   id               uuid primary key default gen_random_uuid(),
   full_name        text not null,
   phone            text not null,
+  -- WhatsApp is kept apart from the landline/other number: the desk replies on it.
+  whatsapp         text,
   email            text,
+  state            text,
   project_scale    text,
   service_or_item  text,
   notes            text,

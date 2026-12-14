@@ -13,6 +13,7 @@ create table if not exists public.visitor_leads (
   full_name   text not null,
   role        text not null default 'Homeowner / Client',
   phone       text not null,
+  whatsapp    text,
   email       text not null,
   state       text,
   created_at  timestamptz not null default now()
@@ -51,9 +52,15 @@ create policy "studio staff read welcome leads" on public.visitor_leads
   for select to authenticated using (true);
 
 -- ---------------------------------------------------------------------------
+-- Columns added after the first release. Every statement is idempotent, so
+-- re-running this file on a live database only adds what is missing.
+--
 -- The quote desk now records where the job is, because the welcome profile
 -- prefills it. Existing rows simply read as "Not stated".
 -- ---------------------------------------------------------------------------
 
 alter table public.customer_requests
   add column if not exists state text;
+
+-- WhatsApp is saved apart from the other number so the desk replies on the line
+-- the visitor actually uses. See supabase/contact_split.sql for the full upgrade.

@@ -6,8 +6,13 @@ export const SITE = {
     'Bespoke furniture, architectural cabinetry, and turnkey interior craftsmanship across Lagos, Abuja, and nationwide contracts.',
   instagramUrl: 'https://instagram.com/interior.nero',
   instagramHandle: '@interior.nero',
-  // Placeholder line — swap for the studio's real WhatsApp number before launch.
-  whatsappNumber: '2348000000000',
+  // The studio desk. Every wa.me, tel: and mailto: fallback in the quote flow points
+  // at these, so changing the desk means changing it here once.
+  whatsappNumber: '2347030219154',
+  phone: '+2347030219154',
+  // Links dial SITE.phone; readers see the local form they would recognise.
+  phoneDisplay: '0703 021 9154',
+  email: 'etimj5857@gmail.com',
   quoteTurnaround: '24-hour technical quotation turnaround',
   footerSignature: 'Custom Joinery · Turnkey Fit-Outs · Commercial Contracts',
 };

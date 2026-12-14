@@ -1,9 +1,24 @@
 import { Instagram, MessageCircle } from 'lucide-react';
 import Brandmark from './Brandmark.jsx';
 import { SITE } from '../data/site.js';
-import { whatsappLink } from '../lib/format.js';
+import { studioDeskMessage, whatsappLink } from '../lib/format.js';
+import { readVisitorProfile } from '../lib/visitorProfile.js';
 
 export default function SiteFooter() {
+  // A returning visitor's saved details ride along, so the desk sees the same name,
+  // type, WhatsApp, phone, email and state whoever clicks direct order.
+  const profile = readVisitorProfile();
+  const directOrderMessage = studioDeskMessage({
+    subject: 'order or quote request',
+    fullName: profile?.full_name ?? '',
+    type: profile?.role ?? '',
+    whatsapp: profile?.whatsapp ?? '',
+    phone: profile?.phone ?? '',
+    email: profile?.email ?? '',
+    state: profile?.state ?? '',
+    notes: 'Sent from the footer WhatsApp Direct Order button.',
+  });
+
   return (
     <footer className="border-t border-dark-outline-variant bg-brand-deep py-14 text-dark-on-surface lg:py-20">
       <div className="shell flex flex-col items-start justify-between gap-gutter-xl md:flex-row md:items-center">
@@ -26,7 +41,7 @@ export default function SiteFooter() {
           </a>
 
           <a
-            href={whatsappLink('Hello Nero Interior, I would like to place an order or request a quote.')}
+            href={whatsappLink(directOrderMessage)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-[44px] cursor-pointer touch-manipulation select-none items-center gap-gutter-sm rounded bg-royal-blue px-5 py-2.5 font-label text-label-lg text-crisp-white transition-colors duration-state-change hover:bg-light-on-secondary-container hover:text-light-on-primary"
@@ -41,6 +56,20 @@ export default function SiteFooter() {
         <p className="font-label text-label-md text-dark-on-surface-variant">
           © {new Date().getFullYear()} {SITE.name}. All rights reserved.
         </p>
+        <div className="flex flex-wrap items-center gap-x-gutter-md gap-y-1 font-label text-label-md">
+          <a
+            href={`tel:${SITE.phone}`}
+            className="inline-flex min-h-[36px] cursor-pointer touch-manipulation select-none items-center text-dark-on-surface-variant underline underline-offset-2 transition-colors duration-state-change hover:text-brand-soft"
+          >
+            {SITE.phoneDisplay}
+          </a>
+          <a
+            href={`mailto:${SITE.email}`}
+            className="inline-flex min-h-[36px] cursor-pointer touch-manipulation select-none items-center text-dark-on-surface-variant underline underline-offset-2 transition-colors duration-state-change hover:text-brand-soft"
+          >
+            {SITE.email}
+          </a>
+        </div>
         <p className="font-label text-label-md text-dark-on-surface-variant">
           {SITE.footerSignature}
         </p>

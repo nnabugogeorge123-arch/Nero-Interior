@@ -1,3 +1,12 @@
+/** The studio desk the storefront routes enquiries to — mirror of SITE in the
+ *  storefront's src/data/site.js. Keep both in step when the desk changes. */
+export const STUDIO_DESK = {
+  whatsapp: '2347030219154',
+  phone: '+2347030219154',
+  phoneDisplay: '0703 021 9154',
+  email: 'etimj5857@gmail.com',
+};
+
 export const LEAD_STATUSES = [
   { value: 'New Lead', tone: 'bg-royal-blue/10 text-status-new', dot: 'bg-status-new' },
   { value: 'Quoted', tone: 'bg-amber-500/10 text-status-quoted', dot: 'bg-status-quoted' },

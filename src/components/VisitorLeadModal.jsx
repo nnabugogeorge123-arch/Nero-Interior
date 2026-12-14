@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AlertCircle, CheckCircle2, Loader2, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Loader2, MessageCircle, X } from 'lucide-react';
 import useDismiss from '../lib/useDismiss.js';
 import { submitVisitorLead } from '../lib/supabase';
 import { NIGERIAN_STATES, VISITOR_ROLES } from '../data/site.js';
@@ -8,7 +8,22 @@ import { readVisitorProfile, saveVisitorProfile } from '../lib/visitorProfile.js
 
 const TRIGGER_DELAY_MS = 6000;
 
-function donePanel({ deskReached, remembered }) {
+const PHONE_HINT = 'Enter a Nigerian number, like 0803 123 4567 or +234 803 123 4567.';
+
+function doneView({ deskReached, remembered, editing }) {
+  if (editing) {
+    return remembered
+      ? {
+        title: 'Details updated',
+        body: 'Your WhatsApp, phone and email are saved on this device, so the next quote starts with them.',
+        alarm: !deskReached,
+      }
+      : {
+        title: 'This browser would not keep your details',
+        body: 'Private mode or a full storage quota stopped us saving here. Send your brief again and it will reach the desk.',
+        alarm: true,
+      };
+  }
   if (!deskReached) {
     return remembered
       ? {
@@ -33,17 +48,23 @@ function donePanel({ deskReached, remembered }) {
 
 /**
  * The whole identity system for shoppers: no accounts and no passwords, just the
- * contact details saved to this device. A visitor with a stored profile never sees
- * this again — `readVisitorProfile` is the gate.
+ * contact details saved on this device. A visitor with a stored profile never sees
+ * this on their own — `readVisitorProfile` is the gate — but the quote desk offers
+ * an Edit path back into it, which arrives as `editSignal`.
  */
-export default function VisitorLeadModal({ paused = false }) {
+export default function VisitorLeadModal({ paused = false, editSignal = 0 }) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState('idle');
-  const [doneView, setDoneView] = useState(null);
-  const [phoneProblem, setPhoneProblem] = useState('');
+  const [done, setDone] = useState(null);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(null);
+  const [problems, setProblems] = useState({});
   const [role, setRole] = useState(VISITOR_ROLES[0]);
   const [remember, setRemember] = useState(true);
+  const [sameAsWhatsapp, setSameAsWhatsapp] = useState(true);
+  const [phoneValue, setPhoneValue] = useState('');
   const firedRef = useRef(false);
+  const seenSignalRef = useRef(0);
   const firstFieldRef = useRef(null);
 
   const close = () => setOpen(false);
@@ -55,6 +76,8 @@ export default function VisitorLeadModal({ paused = false }) {
     const reveal = () => {
       if (firedRef.current) return;
       firedRef.current = true;
+      setEditing(false);
+      setDraft(null);
       setOpen(true);
     };
 
@@ -74,14 +97,28 @@ export default function VisitorLeadModal({ paused = false }) {
     };
   }, [paused]);
 
+  // The Edit affordance in the quote desk opens this same dialog prefilled.
+  useEffect(() => {
+    if (!editSignal || editSignal === seenSignalRef.current) return;
+    seenSignalRef.current = editSignal;
+    const saved = readVisitorProfile();
+    firedRef.current = true;
+    setEditing(true);
+    setDraft(saved);
+    setRole(saved?.role || VISITOR_ROLES[0]);
+    setOpen(true);
+  }, [editSignal]);
+
   useEffect(() => {
     if (!open) return undefined;
     setStatus('idle');
-    setDoneView(null);
-    setPhoneProblem('');
+    setDone(null);
+    setProblems({});
+    setSameAsWhatsapp(!draft?.phone || draft.phone === draft.whatsapp);
+    setPhoneValue(draft?.phone ?? '');
     const focusTimer = window.setTimeout(() => firstFieldRef.current?.focus(), 50);
     return () => window.clearTimeout(focusTimer);
-  }, [open]);
+  }, [open, draft]);
 
   if (!open) return null;
 
@@ -92,16 +129,21 @@ export default function VisitorLeadModal({ paused = false }) {
     const data = new FormData(event.currentTarget);
     const read = (key) => String(data.get(key) ?? '').trim();
 
-    const phone = toNigerianPhone(read('phone'));
-    if (!phone) {
-      setPhoneProblem('Enter a Nigerian number, like 0803 123 4567 or +234 803 123 4567.');
+    const whatsapp = toNigerianPhone(read('whatsapp'));
+    const phone = sameAsWhatsapp ? whatsapp : toNigerianPhone(phoneValue);
+    const next = {};
+    if (!whatsapp) next.whatsapp = PHONE_HINT;
+    if (!sameAsWhatsapp && !phone) next.phone = PHONE_HINT;
+    if (Object.keys(next).length) {
+      setProblems(next);
       return;
     }
-    setPhoneProblem('');
+    setProblems({});
 
     const lead = {
       full_name: read('full_name'),
       role,
+      whatsapp,
       phone,
       email: read('email'),
       state: read('state'),
@@ -111,10 +153,10 @@ export default function VisitorLeadModal({ paused = false }) {
     const result = await submitVisitorLead(lead);
     // A visitor is never the one who pays for a database hiccup: the device keeps the
     // answers so the quote form prefills, and the dialog still closes on its own terms.
-    const remembered = remember ? saveVisitorProfile(lead) : false;
+    const remembered = (editing || remember) ? saveVisitorProfile(lead) : false;
     const deskReached = result.ok;
     if (!deskReached) console.warn('[nero] visitor lead not filed:', result.message);
-    setDoneView(donePanel({ deskReached, remembered }));
+    setDone(doneView({ deskReached, remembered, editing }));
     setStatus('done');
     window.setTimeout(close, deskReached ? 1600 : 6000);
   };
@@ -139,28 +181,27 @@ export default function VisitorLeadModal({ paused = false }) {
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
 
-        {status === 'done' && doneView ? (
+        {status === 'done' && done ? (
           <div className="flex flex-col items-center gap-4 py-8 text-center">
-            {doneView.alarm ? (
+            {done.alarm ? (
               <AlertCircle className="mx-auto h-12 w-12 text-amber-500" aria-hidden="true" />
             ) : (
               <CheckCircle2 className="mx-auto h-12 w-12 text-royal-blue" aria-hidden="true" />
             )}
-            <h3 className="font-headline text-headline-md text-brand-deep">{doneView.title}</h3>
-            <p className="font-body text-body-md text-light-on-surface-variant">
-              {doneView.body}
-            </p>
+            <h3 className="font-headline text-headline-md text-brand-deep">{done.title}</h3>
+            <p className="font-body text-body-md text-light-on-surface-variant">{done.body}</p>
           </div>
         ) : (
           <>
             <div className="flex min-w-0 flex-col gap-gutter-xs pr-10">
-              <span className="eyebrow text-light-secondary">Before we quote</span>
+              <span className="eyebrow text-light-secondary">{editing ? 'Your details' : 'Before we quote'}</span>
               <h3 id="visitor-modal-title" className="font-headline text-headline-md text-balance text-brand-deep">
-                Who are we making this for?
+                {editing ? 'Update your contact details' : 'Who are we making this for?'}
               </h3>
               <p className="font-body text-body-md text-pretty text-light-on-surface-variant">
-                No account and no password. Tell us once and the studio desk will remember you on this
-                device, so every request after this one starts already filled in.
+                {editing
+                  ? 'Change the number or address the studio desk should reach you on. Nothing else about your requests is affected.'
+                  : 'No account and no password. Tell us once and the studio desk will remember you on this device, so every request after this one starts already filled in.'}
               </p>
             </div>
 
@@ -200,30 +241,80 @@ export default function VisitorLeadModal({ paused = false }) {
                   type="text"
                   required
                   autoComplete="name"
+                  defaultValue={draft?.full_name ?? ''}
                   placeholder="e.g. Tunde Bakare / Arc Contracts Ltd"
                   className="field"
                 />
               </div>
 
               <div className="flex flex-col gap-gutter-xs">
+                <label
+                  htmlFor="visitor-whatsapp"
+                  className="flex flex-wrap items-center gap-x-gutter-sm gap-y-1 font-label text-label-lg text-light-on-surface"
+                >
+                  WhatsApp Number
+                  <span className="inline-flex items-center gap-1 rounded bg-brand-canvas px-2 py-0.5 font-label text-label-sm text-brand-deep">
+                    <MessageCircle className="h-3 w-3" aria-hidden="true" />
+                    Where the desk replies
+                  </span>
+                </label>
+                <input
+                  id="visitor-whatsapp"
+                  name="whatsapp"
+                  type="tel"
+                  required
+                  autoComplete="tel"
+                  inputMode="tel"
+                  aria-invalid={problems.whatsapp ? 'true' : undefined}
+                  aria-describedby={problems.whatsapp ? 'visitor-whatsapp-error' : undefined}
+                  defaultValue={draft?.whatsapp ?? ''}
+                  placeholder="e.g. 0803 123 4567"
+                  className="field border-royal-blue"
+                />
+                {problems.whatsapp ? (
+                  <p id="visitor-whatsapp-error" role="alert" className="font-label text-label-md text-light-error">
+                    {problems.whatsapp}
+                  </p>
+                ) : null}
+              </div>
+
+              <div className="flex flex-col gap-gutter-xs">
                 <label htmlFor="visitor-phone" className="font-label text-label-lg text-light-on-surface">
-                  WhatsApp / Phone Number
+                  Phone Number <span className="text-light-on-surface-variant">(for calls)</span>
                 </label>
                 <input
                   id="visitor-phone"
                   name="phone"
                   type="tel"
-                  required
-                  autoComplete="tel"
                   inputMode="tel"
-                  aria-invalid={phoneProblem ? 'true' : undefined}
-                  aria-describedby={phoneProblem ? 'visitor-phone-error' : undefined}
-                  placeholder="e.g. 0803 123 4567"
-                  className="field"
+                  autoComplete="tel-national"
+                  disabled={sameAsWhatsapp}
+                  required={!sameAsWhatsapp}
+                  value={phoneValue}
+                  onChange={(event) => setPhoneValue(event.target.value)}
+                  aria-invalid={problems.phone ? 'true' : undefined}
+                  aria-describedby={problems.phone ? 'visitor-phone-error' : 'visitor-phone-hint'}
+                  placeholder={sameAsWhatsapp ? 'Same as WhatsApp' : 'e.g. 0805 555 2211'}
+                  className={`field ${sameAsWhatsapp ? 'cursor-not-allowed bg-light-surface-container text-light-on-surface-variant' : ''}`}
                 />
-                {phoneProblem ? (
+                <label className="flex min-h-[44px] cursor-pointer touch-manipulation select-none items-center gap-gutter-sm">
+                  <input
+                    type="checkbox"
+                    checked={sameAsWhatsapp}
+                    onChange={(event) => {
+                      setSameAsWhatsapp(event.target.checked);
+                      setProblems((prev) => ({ ...prev, phone: '' }));
+                      if (event.target.checked) setPhoneValue('');
+                    }}
+                    className="h-5 w-5 shrink-0 cursor-pointer accent-royal-blue"
+                  />
+                  <span id="visitor-phone-hint" className="font-body text-body-md text-light-on-surface-variant">
+                    Same as my WhatsApp number
+                  </span>
+                </label>
+                {problems.phone ? (
                   <p id="visitor-phone-error" role="alert" className="font-label text-label-md text-light-error">
-                    {phoneProblem}
+                    {problems.phone}
                   </p>
                 ) : null}
               </div>
@@ -238,6 +329,7 @@ export default function VisitorLeadModal({ paused = false }) {
                   type="email"
                   required
                   autoComplete="email"
+                  defaultValue={draft?.email ?? ''}
                   placeholder="e.g. studio@example.com"
                   className="field"
                 />
@@ -247,7 +339,7 @@ export default function VisitorLeadModal({ paused = false }) {
                 <label htmlFor="visitor-state" className="font-label text-label-lg text-light-on-surface">
                   State / Location
                 </label>
-                <select id="visitor-state" name="state" required className="field" defaultValue="">
+                <select id="visitor-state" name="state" required className="field" defaultValue={draft?.state ?? ''}>
                   <option value="" disabled>
                     Choose your state
                   </option>
@@ -259,17 +351,19 @@ export default function VisitorLeadModal({ paused = false }) {
                 </select>
               </div>
 
-              <label className="flex min-h-[44px] cursor-pointer touch-manipulation select-none items-start gap-gutter-sm">
-                <input
-                  type="checkbox"
-                  checked={remember}
-                  onChange={(event) => setRemember(event.target.checked)}
-                  className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-royal-blue"
-                />
-                <span className="font-body text-body-md text-light-on-surface-variant">
-                  Remember me on this device for faster quotes &amp; updates
-                </span>
-              </label>
+              {editing ? null : (
+                <label className="flex min-h-[44px] cursor-pointer touch-manipulation select-none items-start gap-gutter-sm">
+                  <input
+                    type="checkbox"
+                    checked={remember}
+                    onChange={(event) => setRemember(event.target.checked)}
+                    className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-royal-blue"
+                  />
+                  <span className="font-body text-body-md text-light-on-surface-variant">
+                    Remember me on this device for faster quotes &amp; updates
+                  </span>
+                </label>
+              )}
 
               <button
                 type="submit"
@@ -282,7 +376,7 @@ export default function VisitorLeadModal({ paused = false }) {
                     Saving your details
                   </>
                 ) : (
-                  'Save & continue'
+                  editing ? 'Update my details' : 'Save & continue'
                 )}
               </button>
             </form>
